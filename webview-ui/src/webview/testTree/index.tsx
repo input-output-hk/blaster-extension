@@ -29,7 +29,8 @@ const TestTreeView: React.FC<Props> = ({ vscode }) => {
     const messageHandler = (event: MessageEvent) => {
       const message = event.data as ExtensionToWebviewMessage;
       if (message.type === 'test-tree') {
-        const hasTests = Object.values(message.payload.testTree.workspaces).length > 0;
+        const hasTests = Object.values(message.payload.testTree.workspaces)
+          .some(workspace => Object.keys(workspace.nodes).length > 0);
         setTestTree(message.payload.testTree);
         setActiveView(hasTests ? 'tree' : 'empty-tree');
       }
