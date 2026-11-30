@@ -95,8 +95,7 @@
       },
       {
         "command": "blaster-extension.showOutput",
-        "title": "Show Output",
-        "category": "Blaster",
+        "title": "Blaster: Show Output",
         "icon": "$(terminal)"
       },
       {
