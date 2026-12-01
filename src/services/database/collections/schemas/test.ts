@@ -47,6 +47,11 @@ const testSchemaLiteral = {
       required: ['path', 'range'],
     },
     time: numberSchema,
+    cardanoResult: {
+      type: 'object',
+      properties: { verdict: stringSchema, report: stringSchema, counterexample: stringSchema, diagnostic: stringSchema },
+      required: ['verdict'],
+    },
     haskell: {
       type: 'object',
       properties: {

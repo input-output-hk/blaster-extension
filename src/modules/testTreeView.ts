@@ -54,7 +54,7 @@ export default class TestTreeView {
    * Does nothing when no generator is affected.
    */
   public refreshChangedFiles(paths: Array<string>): void {
-    if (!this.webview || !this.context.testStore.markHaskellChanges(paths)) return;
+    if (!this.webview) return;
     this.context.outputChannel.appendLine(`> Haskell sources changed, refreshing properties: ${paths.join(', ')}`);
     this.fetchTestTree(false);
   }
@@ -265,7 +265,20 @@ export default class TestTreeView {
   }
 
   private openTestResult(payload: OpenResultPayload): void {
-    this.context.testResultView.open(payload.workspaceId, payload.testId);
+    this.showResult(payload).catch(error => this.reportError(error));
+  }
+
+  /** Opens a native counterexample or report for UAL and the existing results view for Lean. */
+  private async showResult({ workspaceId, testId }: OpenResultPayload): Promise<void> {
+    const { test } = await this.context.testStore.getTestResult(workspaceId, testId);
+    if (!test.haskell) {
+      this.context.testResultView.open(workspaceId, testId);
+      return;
+    }
+    const result = test.cardanoResult;
+    const path = result?.counterexample ?? result?.report;
+    if (!path) throw new Error(result?.diagnostic ?? 'Run this property to see its result.');
+    await vscode.window.showTextDocument(vscode.Uri.file(path), { preview: true });
   }
 
   private sendTestTreeToWebview(testTree: TestTree): void {

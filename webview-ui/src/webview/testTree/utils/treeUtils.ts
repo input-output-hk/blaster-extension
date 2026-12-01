@@ -21,26 +21,17 @@ export const getGroupTests = (group: TestTreeGroupNode): Array<Test> => {
   return tests;
 };
 
-export const HASKELL_RUN_UNAVAILABLE = 'Running Haskell properties is not available yet';
-
-/** Tells whether a test can be run. Haskell properties can't be run yet (#101). */
-export const isRunnableTest = (test: Test): boolean => test.haskell === undefined;
-
-/**
- * Returns the label of a test row. A Haskell property shows `<scope>: <title>` once its generator has run
- * (the scope comes from the generated assurance.json); anything else shows its name.
- */
-export const getTestLabel = (test: Test): string => {
-  const haskell = test.haskell;
-  if (haskell?.title === undefined || haskell.scope === undefined) return test.name;
-  return `${haskell.scope}: ${haskell.title}`;
+/** Shows the full property ID, title and generated scope when hovering over a property. */
+export const getPropertyTooltip = (test: Test): string | undefined => {
+  if (!test.haskell) return undefined;
+  const { title, scope } = test.haskell;
+  return [test.name, title, scope && `Scope: ${scope}`].filter(Boolean).join('\n');
 };
 
 export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
   const tests: Array<Test> = getGroupTests(node);
-  const runnableTests = tests.filter(isRunnableTest);
   const selections = new Map<string, Array<string>>();
-  for (const test of runnableTests) {
+  for (const test of tests) {
     const { uri, id } = getTestRunLocation(test);
     const ids = selections.get(uri) ?? [];
     ids.push(id);
@@ -56,8 +47,8 @@ export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
     : tests.reduce((sum, test) => sum + (test.time ?? 0), 0);
 
   return {
-    tests: Array.from(selections, ([uri, ids]) => ({ uri, ids })),
-    isRunnable: runnableTests.length > 0 && !isWaiting && !isRunning,
+    tests: node.type === 'generator' ? [{ uri: node.name }] : Array.from(selections, ([uri, ids]) => ({ uri, ids })),
+    isRunnable: tests.length > 0 && !isWaiting && !isRunning,
     isWaiting,
     isRunning,
     status,

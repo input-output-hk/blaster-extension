@@ -25,6 +25,7 @@ const toTest = (document: TestDocumentData): Test => ({
 		},
 	},
 	time: document.time,
+	...(document.cardanoResult && { cardanoResult: { ...document.cardanoResult } }),
 	...(document.haskell && { haskell: { ...document.haskell } }),
 });
 
@@ -97,6 +98,7 @@ export const handleTestUpdateEvent = async (database: Database, event: TestUpdat
 
 		const updateData: Partial<TestDocumentData> = {};
 		if (time !== undefined) updateData.time = time;
+		if (event.payload.cardanoResult) updateData.cardanoResult = event.payload.cardanoResult;
 		if (isRunning !== undefined) updateData.isRunning = isRunning;
 		if (isRunning === true) updateData.isWaiting = false;
 
@@ -155,7 +157,7 @@ export const handleTestRun = async (database: Database, testRuns: Array<TestRun>
 
 	await database.tests
 		.findByIds(testIds)
-		.update({ $set: { isWaiting: true, status: 'empty', time: undefined } });
+		.update({ $unset: { cardanoResult: true }, $set: { isWaiting: true, status: 'empty', time: undefined } });
 
 	await database.workspaces
 		.findByIds(workspaceIds)
@@ -168,7 +170,7 @@ export const handleTestRun = async (database: Database, testRuns: Array<TestRun>
 
 export const handleTestRunAll = async (database: Database): Promise<void> => {
 	await database.tests.find()
-		.update({ $set: { isWaiting: true, status: 'empty', time: undefined } });
+		.update({ $unset: { cardanoResult: true }, $set: { isWaiting: true, status: 'empty', time: undefined } });
 
 	await database.workspaces.find()
 		.update({ $set: { isWaiting: true, time: undefined } });
@@ -323,7 +325,7 @@ export const updateHaskellDetails = async (
 
 export const clearTestResults = async (database: Database): Promise<void> => {
 	await database.testResults.find().remove();
-	await database.tests.find().update({ $set: { status: 'empty', time: undefined } });
+	await database.tests.find().update({ $unset: { cardanoResult: true }, $set: { status: 'empty', time: undefined } });
 	await database.workspaces.find().update({ $set: { status: 'empty', time: undefined } });
 };
 

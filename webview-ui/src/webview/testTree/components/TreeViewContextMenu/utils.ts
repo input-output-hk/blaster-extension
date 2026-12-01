@@ -1,4 +1,4 @@
-import { getGroupInfo, isRunnableTest } from '../../utils/treeUtils';
+import { getGroupInfo } from '../../utils/treeUtils';
 import { getTestRunLocation } from '../../../../../../src/utils/testRun';
 
 export type TreeViewContextMenuEntry =
@@ -45,7 +45,7 @@ export const getContextMenuEntries = (item: TestTreeItem): Array<TreeViewContext
     {
       action: 'run',
       label: 'Run Proof',
-      disabled: !isRunnableTest(test) || test.isRunning || test.isWaiting,
+      disabled: test.isRunning || test.isWaiting,
       testRuns: [{ workspaceId: test.workspaceId, tests: [{ uri, ids: [id] }] }],
     },
     { action: 'results', label: 'View Results', disabled: test.status === 'empty', test },

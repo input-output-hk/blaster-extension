@@ -49,7 +49,7 @@ export default class HaskellWatcher {
    * Schedules a refresh, restarting the delay on every change so a burst of saves refreshes once.
    */
   private handleFileChange(uri: vscode.Uri): void {
-    if (isIgnoredPath(uri.fsPath)) return;
+    if (isIgnoredPath(uri.fsPath) || !this.context.testStore.markHaskellChanges([uri.fsPath])) return;
     this.changedPaths.add(uri.fsPath);
     clearTimeout(this.timer);
     this.timer = setTimeout(this.refresh.bind(this), REFRESH_DELAY_MS);

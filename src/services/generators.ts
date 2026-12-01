@@ -12,6 +12,8 @@ import type { AssuranceProperty, Bundle } from './generators/bundle';
 
 type GeneratorEntry = { workspaceId: string; generator: ListedGenerator & { properties: NonNullable<ListedGenerator['properties']> } };
 
+export type GeneratorRun = { workspaceId: string; target: string; propertyIds: string[]; all: boolean };
+
 export type HaskellDetailsUpdate = (workspaceId: string, testId: string, details: { title?: string; content?: string; scope?: string }) => Promise<void>;
 
 /**
@@ -91,7 +93,7 @@ function getMissingIds(ids: Array<string>, other: Set<string>): Array<string> {
 /**
  * Haskell (Plinth) support. Discovery runs the project's own list-generators.js and turns its generators
  * into tree nodes (workspace → generator → property); it builds nothing. Generation then runs each
- * generator's `cabal run … --ndjson` in the background and keeps its bundle in memory for checking (#101).
+ * generator's `cabal run … --ndjson` in the background and keeps its bundle in memory for checking.
  */
 export default class Generators {
   private context: BlasterContext = {} as BlasterContext;
@@ -99,6 +101,7 @@ export default class Generators {
   private entries: Array<GeneratorEntry> = [];
   private states: Map<string, GeneratorState> = new Map();
   private bundles: Map<string, Bundle> = new Map();
+  private jobs = new Map<string, Promise<void>>();
   private dirty: Set<string> = new Set();
   private sources: Map<string, Set<string>> = new Map();
   private hasRootError = false;
@@ -224,7 +227,27 @@ export default class Generators {
     this.stop();
     const controller = new AbortController();
     this.controller = controller;
-    this.pass = this.runPass(this.entries, onDetails, controller.signal);
+    const failures: string[] = [];
+    this.jobs.clear();
+    let pass: Promise<void> | undefined;
+    for (const entry of this.entries) {
+      const key = getGeneratorKey(entry.workspaceId, entry.generator.target);
+      /** Generate this entry after the preceding generator releases Cabal. */
+      const generate = async () => {
+        if (controller.signal.aborted) return;
+        try {
+          await this.prepareBundle(entry, onDetails, controller.signal);
+        } catch {
+          if (controller.signal.aborted) return;
+          failures.push(entry.generator.target);
+        }
+      };
+      pass = pass ? pass.then(generate) : generate();
+      this.jobs.set(key, pass);
+    }
+    this.pass = (pass ?? Promise.resolve()).then(() => {
+      if (!controller.signal.aborted) for (const listener of this.generatedListeners) listener(failures);
+    });
   }
 
   /**
@@ -250,7 +273,7 @@ export default class Generators {
   }
 
   /**
-   * Returns the last generated bundle of a generator (kept for checking, #101).
+   * Returns the last generated bundle of a generator.
    */
   public getBundle(workspaceId: string, target: string): Bundle | undefined {
     return this.bundles.get(getGeneratorKey(workspaceId, target));
@@ -279,45 +302,51 @@ export default class Generators {
     for (const listener of this.listeners) listener();
   }
 
-  /**
-   * Generates every pending generator in order. A failure only affects its own generator.
-   */
-  private async runPass(entries: Array<GeneratorEntry>, onDetails: HaskellDetailsUpdate, signal: AbortSignal): Promise<void> {
-    const failedTargets: Array<string> = [];
-    for (const { workspaceId, generator } of entries) {
-      if (signal.aborted) return;
-      const key = getGeneratorKey(workspaceId, generator.target);
-      const previous = this.bundles.get(key);
-      if (previous !== undefined && !this.dirty.has(key) && !await this.reuseBundle(workspaceId, generator, previous, onDetails)) {
-        this.dirty.add(key);
-      }
-    }
-    for (const { workspaceId, generator } of entries) {
-      if (signal.aborted) return;
-      if (this.getState(workspaceId, generator.target)?.kind !== 'pending') continue;
-      const key = getGeneratorKey(workspaceId, generator.target);
-      this.setState(workspaceId, generator.target, { kind: 'generating' });
-      try {
-        const bundle = await generateBundle(generator.argv, generator.cwd, this.context.outputChannel, signal);
-        const properties = getAssuranceProperties(bundle.records);
-        this.checkPropertyIds(generator, properties);
-        this.bundles.set(key, bundle);
-        this.dirty.delete(key);
-        await this.updateDetails(workspaceId, generator, properties, onDetails);
-        this.setState(workspaceId, generator.target, { kind: 'ready' });
-      } catch (error) {
-        if (signal.aborted) {
-          this.setState(workspaceId, generator.target, { kind: 'pending' });
-          return;
-        }
+  /** Generates a fresh bundle or restores the details of an unchanged generator. */
+  private async prepareBundle({ workspaceId, generator }: GeneratorEntry, onDetails: HaskellDetailsUpdate, signal: AbortSignal): Promise<Bundle> {
+    const target = generator.target;
+    const key = getGeneratorKey(workspaceId, target);
+    const previous = this.bundles.get(key);
+    if (!this.dirty.has(key) && previous && await this.reuseBundle(workspaceId, generator, previous, onDetails)) return previous;
+    this.setState(workspaceId, target, { kind: 'generating' });
+    this.dirty.delete(key);
+    try {
+      const bundle = await generateBundle(generator.argv, generator.cwd, this.context.outputChannel, signal);
+      const properties = getAssuranceProperties(bundle.records);
+      this.checkPropertyIds(generator, properties);
+      await this.updateDetails(workspaceId, generator, properties, onDetails);
+      signal.throwIfAborted();
+      this.bundles.set(key, bundle);
+      this.setState(workspaceId, target, { kind: 'ready' });
+      return bundle;
+    } catch (error) {
+      this.dirty.add(key);
+      if (signal.aborted) this.setState(workspaceId, target, { kind: 'pending' });
+      else {
         const message = error instanceof Error ? error.message : String(error);
-        this.context.outputChannel.appendLine(`> ERROR ${generator.target}: ${message}`);
-        this.setState(workspaceId, generator.target, { kind: 'error', message });
-        failedTargets.push(generator.target);
+        this.context.outputChannel.appendLine(`> ERROR ${target}: ${message}`);
+        this.setState(workspaceId, target, { kind: 'error', message });
       }
+      throw error;
     }
-    if (signal.aborted) return;
-    for (const listener of this.generatedListeners) listener(failedTargets);
+  }
+
+  /** Waits for this generator's scheduled job and regenerates a changed or interrupted bundle. */
+  public async bundleForRun(run: GeneratorRun, onDetails: HaskellDetailsUpdate, signal: AbortSignal): Promise<Bundle> {
+    const key = getGeneratorKey(run.workspaceId, run.target);
+    await this.jobs.get(key);
+    signal.throwIfAborted();
+    const bundle = this.bundles.get(key);
+    if (bundle && this.isCurrent(run, bundle)) return bundle;
+    const entry = this.entries.find(item => item.workspaceId === run.workspaceId && item.generator.target === run.target);
+    if (!entry) throw new Error(`Generator disappeared: ${run.target}`);
+    return this.prepareBundle(entry, onDetails, signal);
+  }
+
+  /** Checks whether the sources still match the bundle used for a run. */
+  public isCurrent(run: GeneratorRun, bundle: Bundle): boolean {
+    const key = getGeneratorKey(run.workspaceId, run.target);
+    return this.bundles.get(key) === bundle && !this.dirty.has(key) && this.states.get(key)?.kind === 'ready';
   }
 
   /**
@@ -371,17 +400,25 @@ export default class Generators {
     }
   }
 
-  /**
-   * Tells whether a run selects any Haskell generator. Running Haskell properties isn't available yet (#101).
-   */
-  public isHaskellRun(testRuns: Array<TestRun>): boolean {
-    for (const { workspaceId, tests } of testRuns) {
-      const targets = this.targets.get(workspaceId);
-      for (const { uri } of tests ?? []) {
-        if (targets?.has(uri)) return true;
-      }
+  /** Groups assurance IDs by generator, leaving Lean file selections for the Lean runner. */
+  public splitRuns(requests?: TestRun[]): { lean: TestRun[] | undefined; cardano: GeneratorRun[] } {
+    const lean = requests?.flatMap(run => {
+      if (!run.tests) return [run];
+      const tests = run.tests.filter(selection => !this.targets.get(run.workspaceId)?.has(selection.uri));
+      return tests.length ? [{ ...run, tests }] : [];
+    });
+    const cardano: GeneratorRun[] = [];
+    for (const { workspaceId, generator } of this.entries) {
+      const roots = requests?.filter(run => run.workspaceId === workspaceId);
+      const selections = roots?.flatMap(run => run.tests ?? []).filter(s => s.uri === generator.target) ?? [];
+      const all = !requests || !!roots?.some(run => !run.tests) || selections.some(s => !s.ids);
+      const requested = new Set(selections.flatMap(s => s.ids ?? []));
+      const known = generator.properties.map(getPropertyId);
+      if ([...requested].some(id => !known.includes(id))) throw new Error(`Property selection changed in ${generator.target}. Refresh the test tree.`);
+      const propertyIds = all ? known : known.filter(id => requested.has(id));
+      if (propertyIds.length) cardano.push({ workspaceId, target: generator.target, propertyIds, all });
     }
-    return false;
+    return { lean, cardano };
   }
 
   /**

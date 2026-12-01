@@ -3,7 +3,7 @@ import { VscodeTreeItem } from '@vscode-elements/react-elements';
 import TreeViewTest from './TreeViewTest';
 import TestStatusIcon from '../../../../components/TestStatusIcon';
 import useTreeItemState from '../../../../hooks/useTreeItemState';
-import { getGroupInfo, HASKELL_RUN_UNAVAILABLE } from '../../utils/treeUtils';
+import { getGroupInfo } from '../../utils/treeUtils';
 import { formatRunTime } from '../../../../utils/format';
 
 /** Returns the executable name of a generator target (`package:exe:name` → `name`). */
@@ -146,7 +146,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
           disabled={!isRunnable}
           onClickCapture={handleRunGroup}
           data-tooltip-id="tree-node-action"
-          data-tooltip-content={isGenerator ? HASKELL_RUN_UNAVAILABLE : 'Run Tests'}
+          data-tooltip-content={isGenerator ? 'Run generator properties' : 'Run Tests'}
         >
           <i className="codicon codicon-run-all" />
         </button>

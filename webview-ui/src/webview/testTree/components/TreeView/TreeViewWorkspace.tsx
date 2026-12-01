@@ -4,10 +4,10 @@ import TreeViewGroup from './TreeViewGroup';
 import TestStatusIcon from '../../../../components/TestStatusIcon';
 import useTreeItemState from '../../../../hooks/useTreeItemState';
 import { formatRunTime } from '../../../../utils/format';
-import { getGroupTests, isRunnableTest } from '../../utils/treeUtils';
+import { getGroupTests } from '../../utils/treeUtils';
 
-/** Tells whether a group holds at least one test that can be run (Haskell properties can't yet). */
-const hasRunnableTests = (node: TestTreeGroupNode): boolean => getGroupTests(node).some(isRunnableTest);
+/** Tells whether a group holds at least one test that can be run. */
+const hasRunnableTests = (node: TestTreeGroupNode): boolean => getGroupTests(node).length > 0;
 
 interface TreeViewWorkspaceProps {
   workspace: TestTreeWorkspaceNode;

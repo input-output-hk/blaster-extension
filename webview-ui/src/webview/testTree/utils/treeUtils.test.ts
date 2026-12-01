@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getGroupInfo, getTestLabel, getVisibleItems, isRunnableTest, parseFilterText } from './treeUtils';
+import { getGroupInfo, getPropertyTooltip, getVisibleItems, parseFilterText } from './treeUtils';
 
 import type { FilterContext } from './filterTags';
 
@@ -242,34 +242,30 @@ describe('Haskell properties', () => {
     tests: { [property.id]: property },
   };
 
-  test('are not runnable yet', () => {
-    expect(isRunnableTest(property)).toBe(false);
-    expect(isRunnableTest(mintValid)).toBe(true);
+  test('an explicit title is available on hover at discovery', () => {
+    const explicit = { ...property, haskell: { ...property.haskell!, title: 'Outbids exactly' } };
+    expect(getPropertyTooltip(explicit)).toBe('outbids_exact\nOutbids exactly');
+    expect(getPropertyTooltip(mintValid)).toBeUndefined();
   });
 
-  test('a generated property shows its script and title, anything else its name', () => {
-    const template: Test = {
-      ...property,
-      name: 'spendingOnly_purpose_isolation',
-      haskell: { ...property.haskell!, kind: 'template', title: 'The compiled script accepts a context.', scope: 'spendingOnly' },
-    };
-    expect(getTestLabel(template)).toBe('spendingOnly: The compiled script accepts a context.');
-    expect(getTestLabel({ ...template, haskell: { ...template.haskell!, title: undefined } })).toBe('spendingOnly_purpose_isolation');
-    const explicit: Test = { ...property, haskell: { ...property.haskell!, title: 'Outbids exactly', scope: 'outbids' } };
-    expect(getTestLabel(explicit)).toBe('outbids: Outbids exactly');
-    expect(getTestLabel({ ...explicit, haskell: { ...explicit.haskell!, scope: undefined } })).toBe('outbids_exact');
-    expect(getTestLabel(mintValid)).toBe('mint succeeds');
+  test('the hover picks up the title and scope when a template is generated', () => {
+    const template = { ...property.haskell!, kind: 'template' as const };
+    const test = { ...property, name: 'spendingOnly_purpose_isolation', haskell: template };
+    expect(getPropertyTooltip(test)).toBe(test.name);
+    const title = 'The compiled script accepts a context.';
+    expect(getPropertyTooltip({ ...test, haskell: { ...template, title, scope: 'spendingOnly' } }))
+      .toBe([test.name, title, 'Scope: spendingOnly'].join('\n'));
   });
 
-  test('a generator group has no runnable selection', () => {
-    expect(getGroupInfo(generator)).toMatchObject({ tests: [], isRunnable: false, status: 'empty' });
+  test('a generator group checks every property in one run', () => {
+    expect(getGroupInfo(generator)).toMatchObject({ tests: [{ uri: AUCTION }], isRunnable: true, status: 'empty' });
   });
 
-  test('a mixed folder only selects its Lean tests', () => {
+  test('a mixed folder selects Haskell and Lean properties', () => {
     const mixed: TestTreeFolderNode = { type: 'folder', name: 'mixed', isOpen: false, nodes: { [AUCTION]: generator, 'Mint.lean': mintFile } };
     const { tests, isRunnable } = getGroupInfo(mixed);
     expect(isRunnable).toBe(true);
-    expect(tests.map(selection => selection.uri)).toEqual(['']);
+    expect(tests.map(selection => selection.uri)).toEqual([AUCTION, '']);
   });
 
   test('a generator is filtered like a file', () => {

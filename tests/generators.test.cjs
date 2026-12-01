@@ -219,14 +219,18 @@ test('a generator error row is a generator node', async t => {
   assert.equal(node.error, 'Cannot resolve annotation binding x');
 });
 
-test('running a Haskell generator is rejected without queueing anything', async t => {
-  const store = await setupStore(t, makeRoot(t, printFixture));
-  await store.fetchTestTree();
-  t.mock.method(store.command, 'runTests', async () => {});
-  await assert.rejects(
-    store.runTests([{ workspaceId: 'workspace', tests: [{ uri: AUCTION }] }]),
-    /Running Haskell properties is not available yet/
-  );
-  assert.equal(store.getActionState().isBusy, false);
-  assert.equal(store.command.runTests.mock.callCount(), 0);
+test('single, mixed and workspace selections route to their checker and merge repeated IDs', async t => {
+  const generators = makeGenerators().generators;
+  await generators.discover(makeTree(makeRoot(t, printFixture)), new AbortController().signal);
+  const selected = { uri: AUCTION, ids: ['outbids_exact'] };
+  const lean = { uri: 'Proof.lean', ids: ['1:1'] };
+  const request = [{ workspaceId: 'workspace', tests: [selected, lean, selected] }];
+  assert.deepEqual(generators.splitRuns(request), {
+    lean: [{ workspaceId: 'workspace', tests: [lean] }],
+    cardano: [{ workspaceId: 'workspace', target: AUCTION, propertyIds: selected.ids, all: false }],
+  });
+  assert.equal(generators.splitRuns().cardano.length, 7);
+  const whole = generators.splitRuns([{ workspaceId: 'workspace', tests: [{ uri: AUCTION }] }]);
+  assert.equal(whole.cardano[0].all, true);
+  assert.equal(whole.cardano[0].propertyIds.length, 31);
 });
