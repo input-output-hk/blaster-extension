@@ -22,6 +22,10 @@ const vscode = {
     executeCommand: async () => {},
   },
   window: {
+    onDidChangeActiveTextEditor: () => ({ dispose() {} }),
+    onDidChangeVisibleTextEditors: () => ({ dispose() {} }),
+    visibleTextEditors: [],
+    tabGroups: { all: [], onDidChangeTabs: () => ({ dispose() {} }) },
     showErrorMessage: async () => {},
     registerWebviewViewProvider: () => ({ dispose() {} }),
     onDidChangeActiveTextEditor: () => ({ dispose() {} }),

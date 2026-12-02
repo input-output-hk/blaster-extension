@@ -21,6 +21,13 @@ export const getGroupTests = (group: TestTreeGroupNode): Array<Test> => {
   return tests;
 };
 
+/** Shows the full property ID, title and generated scope when hovering over a property. */
+export const getPropertyTooltip = (test: Test): string | undefined => {
+  if (!test.haskell) return undefined;
+  const { title, scope } = test.haskell;
+  return [test.name, title, scope && `Scope: ${scope}`].filter(Boolean).join('\n');
+};
+
 export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
   const tests: Array<Test> = getGroupTests(node);
   const selections = new Map<string, Array<string>>();
@@ -40,7 +47,7 @@ export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
     : tests.reduce((sum, test) => sum + (test.time ?? 0), 0);
 
   return {
-    tests: Array.from(selections, ([uri, ids]) => ({ uri, ids })),
+    tests: node.type === 'generator' ? [{ uri: node.name }] : Array.from(selections, ([uri, ids]) => ({ uri, ids })),
     isRunnable: tests.length > 0 && !isWaiting && !isRunning,
     isWaiting,
     isRunning,

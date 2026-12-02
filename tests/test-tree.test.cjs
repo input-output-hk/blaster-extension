@@ -49,8 +49,10 @@ for (const hasTests of [false, true]) {
       type: 'file', name: group[2], isOpen: false,
       tests: hasTests ? { property } : {}, error: hasTests ? undefined : 'Discovery failed',
     };
+    const visible = new Set([node, property]);
     for (const name of group.slice(0, -1).reverse()) {
       node = { type: 'folder', name, isOpen: false, nodes: { [node.name]: node } };
+      visible.add(node);
     }
     const workspace = {
       id: 'workspace', path: '/project', isOpen: false, status: 'empty',
@@ -60,7 +62,7 @@ for (const hasTests of [false, true]) {
     const updates = [];
     toggles.length = 0;
     renderToStaticMarkup(React.createElement(TreeViewWorkspace, {
-      workspace, onRunTest() {}, onFetchTestTree() {}, onOpenTestResult() {},
+      workspace, visible, onRunTest() {}, onFetchTestTree() {}, onOpenTestResult() {},
       onUpdateOpenTestTreeNode(isOpen, workspaceId, path) {
         updates.push({ isOpen, workspaceId, path });
         tree = updateOpenTestTreeNode(tree, isOpen, workspaceId, path);
@@ -82,3 +84,21 @@ for (const hasTests of [false, true]) {
     assert.equal(workspace.nodes.CardanoLedgerApi.isOpen, false);
   });
 }
+
+test('UAL rows expose checker verdicts on their icons and open exported counterexamples', () => {
+  const target = 'pkg:exe:game';
+  for (const [status, verdict, icon] of [
+    ['invalid', 'Falsified', 'codicon-error'], ['valid', 'Verified', 'codicon-pass'],
+    ['valid', 'Witnessed', 'codicon-pass'], ['undetermined', 'Inconclusive', 'codicon-question'],
+  ]) {
+    const property = { id: 'p', name: 'malformed_datum', workspaceId: 'ws', group: [target], status,
+      isRunning: false, isWaiting: false, haskell: { generator: target, propertyId: 'malformed_datum' },
+      cardanoResult: { verdict, report: '/report.json', counterexample: status === 'invalid' ? '/cex.hs' : undefined } };
+    const node = { type: 'generator', name: target, isOpen: true, tests: { p: property } };
+    const workspace = { id: 'ws', path: '/game', isOpen: true, status, nodes: { [target]: node } };
+    const html = renderToStaticMarkup(React.createElement(TreeViewWorkspace, { workspace, visible: new Set([node, property]) }));
+    assert.ok(html.includes(`aria-label="${verdict}"`));
+    assert.ok(html.includes(icon));
+    if (status === 'invalid') assert.ok(html.includes('aria-label="Open Haskell Counterexample"'));
+  }
+});
