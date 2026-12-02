@@ -13,6 +13,14 @@ type Test = {
   time?: number;
   workspaceId: string;
   haskell?: HaskellProperty;
+  cardanoResult?: CardanoPropertyResult;
+};
+
+type CardanoPropertyResult = {
+  verdict: string;
+  report?: string;
+  counterexample?: string;
+  diagnostic?: string;
 };
 
 // A UAL property found by a Haskell generator (scripts/blueprints/list-generators.js)
@@ -281,6 +289,7 @@ type TestUpdateEvent = TestEvent & {
     workspaceId: string;
     testId: string;
     status?: RunStatus;
+    cardanoResult?: CardanoPropertyResult;
     isRunning?: boolean;
     time?: number;
   };

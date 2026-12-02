@@ -170,6 +170,54 @@ test('generateBundle collects records and logs noise and stderr', async t => {
   assert.ok(log.lines.some(line => line.includes('ghc: build failed')));
 });
 
+/** Simulates Cabal's nested exec failure and records partial output so retries must start fresh. */
+function busyGenerator(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'blaster-busy-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const script = join(dir, 'busy.cjs');
+  writeFileSync(script, `
+    const busy = !require('node:fs').existsSync('released');
+    console.log(JSON.stringify({ path: busy ? 'partial' : 'ready', encoding: 'utf8', content: 'ok' }));
+    if (busy) {
+      console.error('game: createProcess: posix_spawnp: resource busy (Text file busy)');
+      process.exitCode = 1;
+    }
+  `);
+  return { dir, argv: [process.execPath, script] };
+}
+
+test('retries a busy Cabal executable and keeps only the successful attempt', async t => {
+  const { dir, argv } = busyGenerator(t);
+  const log = makeLog();
+  const channel = { ...log, appendLine(line) {
+    log.appendLine(line);
+    if (line.includes('Retrying')) writeFileSync(join(dir, 'released'), '');
+  } };
+  const bundle = await generateBundle(argv, dir, channel, new AbortController().signal);
+  assert.deepEqual(bundle.records.map(r => r.path), ['ready']);
+  assert.equal(log.lines.filter(line => line.includes('Retrying')).length, 1);
+});
+
+test('a persistently busy executable stops after the bounded retries', async t => {
+  const { dir, argv } = busyGenerator(t);
+  const log = makeLog();
+  await assert.rejects(generateBundle(argv, dir, log, new AbortController().signal), { code: 'ETXTBSY' });
+  assert.equal(log.lines.filter(line => line.includes('Retrying')).length, 3);
+});
+
+test('Stop All during a busy retry prevents the next invocation', async t => {
+  const { dir, argv } = busyGenerator(t);
+  const controller = new AbortController();
+  const reason = new Error('cancelled');
+  const log = makeLog();
+  const channel = { ...log, appendLine(line) {
+    log.appendLine(line);
+    if (line.includes('Retrying')) controller.abort(reason);
+  } };
+  await assert.rejects(generateBundle(argv, dir, channel, controller.signal), error => error === reason);
+  assert.equal(log.lines.filter(line => line.includes(argv[1])).length, 1);
+});
+
 test('a missing command without a Nix flake explains what to install', async () => {
   await assert.rejects(
     generateBundle(['blaster-no-such-cabal', 'run'], tmpdir(), makeLog(), new AbortController().signal),
@@ -177,7 +225,7 @@ test('a missing command without a Nix flake explains what to install', async () 
   );
 });
 
-test('a command missing from PATH runs in the Nix dev shell when the root has a flake', t => {
+test('a Cabal generator uses the project flake even when Cabal is on PATH', t => {
   const root = mkdtempSync(join(tmpdir(), 'blaster-nix-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const nixBin = join(root, 'nix-bin');
@@ -187,12 +235,15 @@ test('a command missing from PATH runs in the Nix dev shell when the root has a 
   writeFileSync(join(nixBin, 'nix'), '');
   writeFileSync(join(cabalBin, 'cabal'), '');
   const argv = ['cabal', 'run', '-v0', 'target', '--', '--ndjson'];
+  const path = [cabalBin, nixBin].join(require('node:path').delimiter);
+  const wrapped = ['nix', 'develop', '.', '--accept-flake-config', '-c', ...argv];
 
-  assert.deepEqual(withDevShell(argv, root, nixBin), argv);
+  assert.deepEqual(withDevShell(argv, root, path), argv);
   writeFileSync(join(root, 'flake.nix'), '');
-  assert.deepEqual(withDevShell(argv, root, nixBin), ['nix', 'develop', '.', '--accept-flake-config', '-c', ...argv]);
-  assert.deepEqual(withDevShell(argv, root, [cabalBin, nixBin].join(require('node:path').delimiter)), argv);
-  assert.deepEqual(withDevShell(argv, root, ''), argv);
+  assert.deepEqual(withDevShell(argv, root, nixBin), wrapped);
+  assert.deepEqual(withDevShell(argv, root, path), wrapped);
+  assert.deepEqual(withDevShell(wrapped, root, path), wrapped);
+  assert.deepEqual(withDevShell(argv, root, cabalBin), argv);
 });
 
 test('aborting kills the generator and rejects with the abort reason', async t => {

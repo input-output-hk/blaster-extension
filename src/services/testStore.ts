@@ -2,7 +2,9 @@ import * as vscode from 'vscode';
 import { queue } from 'async';
 
 import Command from './command';
-import Generators from './generators';
+import Generators, { type GeneratorRun } from './generators';
+import { checkBundle } from './generators/check';
+import { makeHaskellTestId } from './generators/discover';
 import type { Bundle } from './generators/bundle';
 import Database from './database';
 import { BlasterContext } from '../extension';
@@ -192,6 +194,7 @@ export default class TestStore {
   public async fetchTestTree(regenerateAll = true): Promise<TestTree | undefined> {
     return this.enqueueAction('fetch', async signal => {
       this.generators.stop();
+      await this.generators.whenGenerated();
       try {
         this.isBlasterMissing = !(await this.command.checkDependencies(signal));
         if (this.isBlasterMissing) return undefined;
@@ -298,16 +301,43 @@ export default class TestStore {
     }
   }
 
-  public async runTests(testRuns?: Array<TestRun>): Promise<void> {
-    if (testRuns && this.generators.isHaskellRun(testRuns)) {
-      throw new Error('Running Haskell properties is not available yet.');
+  /** Runs one generated bundle and updates exactly the selected UAL rows. */
+  private async runGenerator(run: GeneratorRun, signal: AbortSignal): Promise<void> {
+    const { workspaceId, target, propertyIds } = run;
+    const update = async (id: string, fields: Partial<TestUpdateEvent['payload']>) => {
+      await this.database.handleTestUpdateEvent({ type: 'test-update', payload: {
+        workspaceId, testId: makeHaskellTestId(target, id), ...fields
+      } });
+    };
+    for (const id of propertyIds) await update(id, { isRunning: true });
+    try {
+      const bundle = await this.generators.bundleForRun(run, this.updateHaskellDetails.bind(this), signal);
+      const executable = vscode.workspace.getConfiguration('blaster').get<string>('cardanoBlasterPath', 'cardano-blaster');
+      const verdicts = await checkBundle(executable, bundle, run, this.context.outputChannel, signal);
+      signal.throwIfAborted();
+      if (!this.generators.isCurrent(run, bundle)) throw new Error('Generator sources changed during verification. Run again.');
+      for (const [id, { status, result }] of verdicts) await update(id, { status, cardanoResult: result });
+    } catch (error) {
+      signal.throwIfAborted();
+      const diagnostic = error instanceof Error ? error.message : String(error);
+      this.context.outputChannel.appendLine(`> ERROR ${target}: ${diagnostic}`);
+      for (const id of propertyIds) await update(id, { status: 'error', cardanoResult: { verdict: 'Check error', diagnostic } });
     }
+  }
+
+  public async runTests(testRuns?: Array<TestRun>): Promise<void> {
     return this.enqueueAction('run', async signal => {
-      const runs = this.command.prepareTestRuns(testRuns);
+      const { lean, cardano } = this.generators.splitRuns(testRuns);
+      const runs = this.command.prepareTestRuns(lean);
+      const generatorRuns = cardano.map(run => ({ workspaceId: run.workspaceId, tests: [{ uri: run.target, ids: run.propertyIds }] }));
       try {
-        await this.database.handleTestRun(runs);
+        await this.database.handleTestRun([...runs, ...generatorRuns]);
         signal.throwIfAborted();
-        await this.command.runTests(runs, signal);
+        if (runs.length) await this.command.runTests(runs, signal);
+        for (const run of cardano) {
+          signal.throwIfAborted();
+          await this.runGenerator(run, signal);
+        }
       } finally {
         // Apply already received results before releasing the next action or clearing busy flags.
         try {

@@ -22,6 +22,17 @@
   ],
   "main": "./out/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Blaster",
+      "properties": {
+        "blaster.cardanoBlasterPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "cardano-blaster",
+          "description": "Executable used to check generated Haskell assurance bundles. Set an absolute path to use a local installation."
+        }
+      }
+    },
     "walkthroughs": [
       {
         "id": "blaster-extension.welcome",

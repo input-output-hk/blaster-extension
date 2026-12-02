@@ -2,6 +2,7 @@ import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { setTimeout as delay } from 'node:timers/promises';
 
 export type BundleRecord = {
   path: string;
@@ -147,7 +148,7 @@ export function findRecord(records: Array<BundleRecord>, path: string): BundleRe
 /**
  * Kills a process and its children (cabal run starts the generator as a child).
  */
-function killTree(pid: number): void {
+export function killTree(pid: number): void {
   if (process.platform === 'win32') {
     execFile('taskkill', ['/PID', String(pid), '/T', '/F'], ignoreKillError);
     return;
@@ -180,12 +181,11 @@ export function isOnPath(command: string, path: string = process.env.PATH ?? '')
 }
 
 /**
- * Runs the argv inside the project's Nix dev shell (`nix develop . --accept-flake-config -c …`) when its command isn't on PATH
- * but the cwd has a flake.nix and nix is installed, so VS Code doesn't have to be started from the shell.
- * Returns the argv unchanged otherwise.
+ * Uses the project's flake for Cabal when Nix is available, since even an installed Cabal may lack
+ * the project's native dependencies. Other commands use the dev shell only when missing from PATH.
  */
 export function withDevShell(argv: Array<string>, cwd: string, path: string = process.env.PATH ?? ''): Array<string> {
-  if (isOnPath(argv[0], path)) return argv;
+  if (argv[0] !== 'cabal' && isOnPath(argv[0], path)) return argv;
   if (!existsSync(join(cwd, 'flake.nix')) || !isOnPath('nix', path)) return argv;
   return ['nix', 'develop', '.', '--accept-flake-config', '-c', ...argv];
 }
@@ -195,16 +195,33 @@ export function withDevShell(argv: Array<string>, cwd: string, path: string = pr
  * that isn't a record go to the log. Rejects on a non-zero exit, a missing command or an abort, so a
  * partial bundle is never returned.
  */
-export function generateBundle(argv: Array<string>, cwd: string, log: BundleLog, signal: AbortSignal): Promise<Bundle> {
-  signal.throwIfAborted();
+export async function generateBundle(argv: Array<string>, cwd: string, log: BundleLog, signal: AbortSignal): Promise<Bundle> {
   const resolved = withDevShell(argv, cwd);
-  const [command, ...args] = resolved;
-  log.appendLine(`> ${resolved.join(' ')}  (in ${cwd})`);
+  const retryDelays = [250, 500, 1000];
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted();
+    try {
+      return await runGenerator(resolved, cwd, log, signal);
+    } catch (error) {
+      signal.throwIfAborted();
+      const wait = retryDelays[attempt];
+      if (wait === undefined || (error as NodeJS.ErrnoException).code !== 'ETXTBSY') throw error;
+      log.appendLine(`> Generator executable is busy. Retrying in ${wait} ms.`);
+      await delay(wait, undefined, { signal }).catch(error => { throw signal.aborted ? signal.reason : error; });
+    }
+  }
+}
+
+/** Runs a single attempt, so records from a failed launch never enter a retried bundle. */
+function runGenerator(argv: string[], cwd: string, log: BundleLog, signal: AbortSignal): Promise<Bundle> {
+  const [command, ...args] = argv;
+  log.appendLine(`> ${argv.join(' ')}  (in ${cwd})`);
 
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd, detached: process.platform !== 'win32' });
     const records: Array<BundleRecord> = [];
     let failure: Error | undefined;
+    let stderrTail = '';
 
     /** Kills the generator when the pass is cancelled. */
     const handleAbort = (): void => {
@@ -221,6 +238,7 @@ export function generateBundle(argv: Array<string>, cwd: string, log: BundleLog,
     /** Forwards the generator's stderr to the log. */
     const handleStderr = (text: string): void => {
       log.append(text);
+      stderrTail = (stderrTail + text).slice(-4096);
     };
 
     /** Explains a generator that couldn't be started. */
@@ -235,6 +253,10 @@ export function generateBundle(argv: Array<string>, cwd: string, log: BundleLog,
       signal.removeEventListener('abort', handleAbort);
       if (signal.aborted) reject(signal.reason);
       else if (failure) reject(failure);
+      // cabal run reports exec's ETXTBSY on stderr and exits with code 1.
+      else if (code !== null && code !== 0 && /createProcess: (?:posix_spawnp: )?resource busy \(Text file busy\)/.test(stderrTail)) {
+        reject(Object.assign(new Error('Generator executable is still busy. See Blaster output.'), { code: 'ETXTBSY' }));
+      }
       else if (code !== 0) reject(new Error(`Generator failed (exit ${code ?? exitSignal}). See Blaster output.`));
       else resolve({ records, generatedAt: Date.now() });
     };

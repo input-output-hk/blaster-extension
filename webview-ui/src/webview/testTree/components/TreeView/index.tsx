@@ -89,6 +89,7 @@ const TreeView: React.FC<TreeViewProps> = ({
         onOpenBundleFile={onOpenBundleFile}
       />
       <Tooltip id="tree-node-action" place="bottom" />
+      <Tooltip id="tree-property" place="bottom-start" positionStrategy="fixed" maxWidth="min(28rem, calc(100vw - 1rem))" />
     </div>
   );
 };
