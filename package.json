@@ -90,17 +90,17 @@
     "commands": [
       {
         "command": "blaster-extension.refreshTestTree",
-        "title": "Blaster: Refresh Test Tree",
+        "title": "Blaster: Refresh Tree",
         "icon": "$(refresh)"
       },
       {
         "command": "blaster-extension.runAllTests",
-        "title": "Blaster: Run All Tests",
+        "title": "Blaster: Run All Proofs",
         "icon": "$(run-all)"
       },
       {
         "command": "blaster-extension.stopAllTests",
-        "title": "Blaster: Stop All Tests",
+        "title": "Blaster: Cancel",
         "icon": "$(stop-circle)",
         "enablement": "blaster.testTreeBusy"
       },
@@ -127,7 +127,7 @@
         },
         {
           "command": "blaster-extension.runAllTests",
-          "when": "view == blaster-test-tree && !blaster.testTreeBusy",
+          "when": "view == blaster-test-tree && !blaster.testTreeBusy && blaster.hasTestTree",
           "group": "navigation@2"
         },
         {
@@ -142,12 +142,12 @@
         },
         {
           "command": "blaster-extension.clearAllTests",
-          "when": "view == blaster-test-tree",
+          "when": "view == blaster-test-tree && blaster.hasTestTree",
           "group": "overflow@1"
         },
         {
           "command": "blaster-extension.collapseAllTests",
-          "when": "view == blaster-test-tree",
+          "when": "view == blaster-test-tree && blaster.hasTestTree",
           "group": "overflow@2"
         }
       ]
@@ -173,7 +173,7 @@
     }
   },
   "scripts": {
-    "test": "npm run compile:extension && node --test tests/*.test.cjs",
+    "test": "npm run compile:extension && node --test tests/*.test.cjs && npm test -w webview-ui",
     "vscode:prepublish": "npm run compile",
     "compile": "npm run compile:extension && npm run compile:webview",
     "compile:extension": "tsc -p ./",

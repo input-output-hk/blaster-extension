@@ -82,7 +82,9 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
 
   return (
     <VscodeTreeItem ref={treeItemRef} open={node.isOpen} onContextMenu={handleContextMenu}>
-      {canRetry
+      {error !== undefined
+        ? <i className="mr-0.5 codicon codicon-warning text-[var(--vscode-errorForeground)]" />
+        : generationError !== undefined
         ? <i className="mr-0.5 codicon codicon-error text-[var(--vscode-errorForeground)]" />
         : isGenerating
         ? <i className="mr-0.5 codicon codicon-loading codicon-modifier-spin" />
@@ -100,11 +102,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
         >
           {label}
           {error !== undefined &&
-            <span
-              className="ml-1 text-[var(--vscode-errorForeground)]"
-              data-tooltip-id="tree-node-action"
-              data-tooltip-content={error}
-            >
+            <span className="ml-1 text-[var(--vscode-errorForeground)]">
               Discovery Failed
             </span>
           }
@@ -146,7 +144,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
           disabled={!isRunnable}
           onClickCapture={handleRunGroup}
           data-tooltip-id="tree-node-action"
-          data-tooltip-content={isGenerator ? 'Run generator properties' : 'Run Tests'}
+          data-tooltip-content={isGenerator ? 'Run generator properties' : 'Run Proofs'}
         >
           <i className="codicon codicon-run-all" />
         </button>

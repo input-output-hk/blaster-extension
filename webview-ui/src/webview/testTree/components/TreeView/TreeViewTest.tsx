@@ -78,7 +78,7 @@ const TreeViewTest: React.FC<TreeViewTestProps> = ({
           data-tooltip-id={isHaskell ? 'tree-property' : undefined}
           data-tooltip-content={getPropertyTooltip(test)}
         >
-          <span className="block truncate">
+          <span className="block truncate" data-node-name={test.name}>
             {test.name}
             {isError ?
               <span className="ml-1 text-[var(--vscode-testing-iconErrored)]">Error</span> :
@@ -116,8 +116,8 @@ const TreeViewTest: React.FC<TreeViewTestProps> = ({
           disabled={!isRunnable}
           onClickCapture={handleRunTest}
           data-tooltip-id="tree-node-action"
-          aria-label="Run property"
-          data-tooltip-content="Run property"
+          aria-label="Run Proof"
+          data-tooltip-content="Run Proof"
         >
           <i className="codicon codicon-play" />
         </button>
