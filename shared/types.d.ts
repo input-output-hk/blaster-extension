@@ -147,10 +147,35 @@ type TestResult = {
 };
 
 type CounterexampleStep = {
-  txHash: string;
-  data: Record<string, string>;
+  stepNumber: number;
+  variables: Array<CounterexampleVariable>;
+};
+
+type CounterexampleVariable = CounterexampleField & {
   discarded: boolean;
 };
+
+// A typed value node. Nested types are a placeholder until the CLI decides where they are listed
+type CounterexampleField = {
+  name: string;
+  type: string;
+  value: CounterexampleValue;
+};
+
+type CounterexampleValue =
+  | string
+  | boolean
+  | PlutusData
+  | { fields: Array<CounterexampleField> }
+  | { constructor: string; fields: Array<CounterexampleField> }
+  | { items: Array<CounterexampleField> };
+
+type PlutusData =
+  | { constructor: number; fields: Array<PlutusData> }
+  | { map: Array<{ k: PlutusData; v: PlutusData }> }
+  | { list: Array<PlutusData> }
+  | { int: string }
+  | { bytes: string };
 
 type GraphTx = {
   tx: GraphNodeTx;
