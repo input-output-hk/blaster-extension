@@ -7,7 +7,7 @@ import { allItems, flush, getAction, getRow, makeTree, makeWorkspace } from '../
 const renderWorkspace = (workspace: TestTreeWorkspaceNode) => {
   const props = {
     onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(),
-    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(),
+    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(),
   };
   const visible = allItems({ workspaces: { [workspace.id]: workspace } });
   const { container } = render(<TreeViewWorkspace workspace={workspace} visible={visible} {...props} />);
@@ -32,7 +32,7 @@ describe('TreeViewWorkspace', () => {
 
   test('runs the whole workspace', () => {
     const { container, onRunTest } = renderWorkspace(makeTree().workspace);
-    fireEvent.click(getAction(getRow(container, 'project'), 'Run Tests')!);
+    fireEvent.click(getAction(getRow(container, 'project'), 'Run Proofs')!);
     expect(onRunTest).toHaveBeenCalledWith([{ workspaceId: 'workspace' }]);
   });
 
@@ -42,7 +42,7 @@ describe('TreeViewWorkspace', () => {
     ['empty', { nodes: {} }],
   ])('cannot run while %s', (_, state) => {
     const { container, onRunTest } = renderWorkspace({ ...makeTree().workspace, ...state });
-    const run = getAction(getRow(container, 'project'), 'Run Tests')!;
+    const run = getAction(getRow(container, 'project'), 'Run Proofs')!;
     expect(run.disabled).toBe(true);
     fireEvent.click(run);
     expect(onRunTest).not.toHaveBeenCalled();

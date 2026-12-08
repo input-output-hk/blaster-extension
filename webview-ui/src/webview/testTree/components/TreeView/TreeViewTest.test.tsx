@@ -5,7 +5,7 @@ import TreeViewTest from './TreeViewTest';
 import { getAction, getRow, makeTest } from '../../../../test/fixtures';
 
 const renderTest = (overrides: Partial<Test> = {}) => {
-  const props = { onRunTest: vi.fn(), onOpenTestResult: vi.fn(), onContextMenu: vi.fn() };
+  const props = { onRunTest: vi.fn(), onOpenTestResult: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn() };
   const test = makeTest('a', ['Ledger', 'Types.lean'], 2, overrides);
   const { container } = render(<TreeViewTest test={test} {...props} />);
   return { ...props, test, row: getRow(container, 'a') };
@@ -14,13 +14,13 @@ const renderTest = (overrides: Partial<Test> = {}) => {
 describe('TreeViewTest', () => {
   test('runs only this test, by file and 1-based position', () => {
     const { row, onRunTest } = renderTest();
-    fireEvent.click(getAction(row, 'Run Test')!);
+    fireEvent.click(getAction(row, 'Run Proof')!);
     expect(onRunTest).toHaveBeenCalledWith([{ workspaceId: 'workspace', tests: [{ uri: 'Ledger/Types.lean', ids: ['3:1'] }] }]);
   });
 
   test.each([{ isRunning: true }, { isWaiting: true }])('cannot run while %o', state => {
     const { row, onRunTest } = renderTest(state);
-    const run = getAction(row, 'Run Test')!;
+    const run = getAction(row, 'Run Proof')!;
     expect(run.disabled).toBe(true);
     fireEvent.click(run);
     expect(onRunTest).not.toHaveBeenCalled();

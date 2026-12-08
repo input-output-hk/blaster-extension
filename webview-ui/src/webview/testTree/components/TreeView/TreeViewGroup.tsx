@@ -6,6 +6,9 @@ import useTreeItemState from '../../../../hooks/useTreeItemState';
 import { getGroupInfo } from '../../utils/treeUtils';
 import { formatRunTime } from '../../../../utils/format';
 
+/** Returns the executable name of a generator target (`package:exe:name` → `name`). */
+const getGeneratorLabel = (target: string): string => target.split(':').at(-1) ?? target;
+
 interface TreeViewGroupProps {
   node: TestTreeGroupNode;
   workspaceId: string;
@@ -14,6 +17,7 @@ interface TreeViewGroupProps {
   onRunTest: (testRuns: Array<TestRun>) => void;
   onFetchTestTree: () => void;
   onOpenTestResult: (workspaceId: string, testId: string) => void;
+  onOpenTestLocation: (location: TestLocation) => void;
   onUpdateOpenTestTreeNode: (isOpen: boolean, workspaceId: string, group?: Array<string>) => void;
   onContextMenu: (event: React.MouseEvent, item: TestTreeItem) => void;
 }
@@ -27,6 +31,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
   onFetchTestTree,
   onUpdateOpenTestTreeNode,
   onOpenTestResult,
+  onOpenTestLocation,
   onContextMenu
 }) => {
   const {
@@ -37,8 +42,14 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
     isRunning,
     isRunnable: canRun
   } = getGroupInfo(node);
-  const error = node.type === 'file' ? (node as TestTreeFileNode).error : undefined;
+  const error = node.type !== 'folder' ? (node as TestTreeFileNode).error : undefined;
   const isRunnable = canRun && error === undefined;
+  const isGenerator = node.type === 'generator';
+  const label = isGenerator ? getGeneratorLabel(node.name) : node.name;
+  const generatorState = isGenerator ? (node as TestTreeGeneratorNode).state : undefined;
+  const generationError = generatorState?.kind === 'error' ? generatorState.message : undefined;
+  const isGenerating = generatorState?.kind === 'generating';
+  const canRetry = error !== undefined || generationError !== undefined;
 
   const treeItemRef = useTreeItemState({
     onToggleCollapsed: (isCollapsed) => {
@@ -73,6 +84,10 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
     <VscodeTreeItem ref={treeItemRef} open={node.isOpen} onContextMenu={handleContextMenu}>
       {error !== undefined
         ? <i className="mr-0.5 codicon codicon-warning text-[var(--vscode-errorForeground)]" />
+        : generationError !== undefined
+        ? <i className="mr-0.5 codicon codicon-error text-[var(--vscode-errorForeground)]" />
+        : isGenerating
+        ? <i className="mr-0.5 codicon codicon-loading codicon-modifier-spin" />
         : <TestStatusIcon
             isWaiting={isWaiting}
             isRunning={isRunning}
@@ -85,10 +100,22 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
           data-tooltip-id="tree-node-name"
           data-node-name={node.name}
         >
-          {node.name}
+          {label}
           {error !== undefined &&
             <span className="ml-1 text-[var(--vscode-errorForeground)]">
               Discovery Failed
+            </span>
+          }
+          {isGenerating &&
+            <span className="ml-1 opacity-60">Generating…</span>
+          }
+          {generationError !== undefined &&
+            <span
+              className="ml-1 text-[var(--vscode-errorForeground)]"
+              data-tooltip-id="tree-node-action"
+              data-tooltip-content={generationError}
+            >
+              Generation Failed
             </span>
           }
           {error === undefined && time !== undefined && time > 0 && !isRunning && !isWaiting &&
@@ -97,7 +124,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
             </span>
           }
         </span>
-        {error !== undefined &&
+        {canRetry &&
           <button
             type="button"
             className="flex h-5 w-5 shrink-0 items-center justify-center border-0 bg-transparent p-0 opacity-60 hover:opacity-100 cursor-pointer"
@@ -117,7 +144,7 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
           disabled={!isRunnable}
           onClickCapture={handleRunGroup}
           data-tooltip-id="tree-node-action"
-          data-tooltip-content="Run Proofs"
+          data-tooltip-content={isGenerator ? 'Run generator properties' : 'Run Proofs'}
         >
           <i className="codicon codicon-run-all" />
         </button>
@@ -133,18 +160,20 @@ const TreeViewGroup: React.FC<TreeViewGroupProps> = ({
             onRunTest={onRunTest}
             onFetchTestTree={onFetchTestTree}
             onOpenTestResult={onOpenTestResult}
+            onOpenTestLocation={onOpenTestLocation}
             onUpdateOpenTestTreeNode={onUpdateOpenTestTreeNode}
             onContextMenu={onContextMenu}
           />
         ))
       }
-      {node.type === 'file' &&
+      {node.type !== 'folder' &&
         Object.values((node as TestTreeFileNode).tests).filter(isVisible).map(test => (
           <TreeViewTest
             key={test.id}
             test={test}
             onRunTest={onRunTest}
             onOpenTestResult={onOpenTestResult}
+            onOpenTestLocation={onOpenTestLocation}
             onContextMenu={onContextMenu}
           />
         ))

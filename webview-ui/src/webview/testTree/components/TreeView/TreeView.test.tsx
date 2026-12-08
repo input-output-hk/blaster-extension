@@ -5,7 +5,8 @@ import TreeView from '.';
 import { getRow, makeFile, makeTest, makeTree, makeWorkspace } from '../../../../test/fixtures';
 
 const renderTree = (testTree: TestTree) => {
-  const props = { onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(), onUpdateOpenTestTreeNode: vi.fn() };
+  const props = { onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(), onUpdateOpenTestTreeNode: vi.fn(),
+    onOpenTestLocation: vi.fn(), onOpenBundleFile: vi.fn() };
   const { container } = render(<TreeView testTree={testTree} editorFiles={{ openFiles: [] }} {...props} />);
   return { ...props, container };
 };

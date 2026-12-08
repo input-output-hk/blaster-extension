@@ -33,6 +33,21 @@ file. Explicit empty arrays (`tests: []` or `ids: []`) select nothing. Selected
 positions are validated before the run is expanded to all discovered tests in
 each selected file; unrelated files and workspaces are not changed.
 
+## Haskell property checks
+
+In a Plutus workspace, the Blaster view discovers properties through
+`scripts/blueprints/list-generators.js`. Use the play button beside a property
+to check its assurance ID, or beside a generator to check its entire bundle.
+Set **Blaster: Cardano Blaster Path** to your checker executable if
+`cardano-blaster` is outside VS Code’s PATH.
+
+The checker reads the generated files from a temporary directory and refreshes
+the checking environment. Hover over the status icon for the verdict. A green
+check means verified or witnessed, a red cross means a failed property, and a
+question mark means inconclusive or unchecked. The results button opens the
+exported Haskell counterexample or witness when available, otherwise the check
+report. Run artifacts remain in the system temporary directory.
+
 ## Local Development
 
 ```sh

@@ -7,7 +7,7 @@ import { allItems, flush, getAction, getRow, makeFile, makeFolder, makeTest, mak
 const renderGroup = (node: TestTreeGroupNode, visible = allItems({ workspaces: { workspace: makeTree().workspace } })) => {
   const props = {
     onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(),
-    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(),
+    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(),
   };
   const { container } = render(
     <TreeViewGroup node={node} workspaceId="workspace" path={[]} visible={visible} {...props} />
@@ -39,13 +39,13 @@ describe('TreeViewGroup', () => {
     const ledger = makeFolder('Ledger', [types, other]);
     const { container, onRunTest } = renderGroup(ledger, visibleOf(ledger));
 
-    fireEvent.click(getAction(getRow(container, 'Ledger'), 'Run Tests')!);
+    fireEvent.click(getAction(getRow(container, 'Ledger'), 'Run Proofs')!);
     expect(onRunTest).toHaveBeenLastCalledWith([{ workspaceId: 'workspace', tests: [
       { uri: 'Ledger/Types.lean', ids: ['3:1', '10:1'] },
       { uri: 'Ledger/Other.lean', ids: ['1:1'] },
     ] }]);
 
-    fireEvent.click(getAction(getRow(container, 'Types.lean'), 'Run Tests')!);
+    fireEvent.click(getAction(getRow(container, 'Types.lean'), 'Run Proofs')!);
     expect(onRunTest).toHaveBeenLastCalledWith([{ workspaceId: 'workspace', tests: [{ uri: 'Ledger/Types.lean', ids: ['3:1', '10:1'] }] }]);
     expect(onRunTest).toHaveBeenCalledTimes(2);
   });
@@ -54,7 +54,7 @@ describe('TreeViewGroup', () => {
     const file = makeFile('A.lean', [makeTest('a', ['A.lean'], 0, { time: 15, ...state }), makeTest('b', ['A.lean'], 1, { time: 5 })]);
     const { container, onRunTest } = renderGroup(file, visibleOf(file));
     const row = getRow(container, 'A.lean');
-    const run = getAction(row, 'Run Tests')!;
+    const run = getAction(row, 'Run Proofs')!;
     expect(run.disabled).toBe(true);
     fireEvent.click(run);
     expect(onRunTest).not.toHaveBeenCalled();
@@ -71,10 +71,10 @@ describe('TreeViewGroup', () => {
     const file = makeFile('Broken.lean', [], { error: 'unknown identifier' });
     const { container, onRunTest, onFetchTestTree } = renderGroup(file, visibleOf(file));
     const row = getRow(container, 'Broken.lean');
-    const failed = row.querySelector('[data-tooltip-content="unknown identifier"]')!;
+    const failed = row.querySelector(':scope > span > span > span')!;
     expect(failed.textContent).toBe('Discovery Failed');
 
-    const run = getAction(row, 'Run Tests')!;
+    const run = getAction(row, 'Run Proofs')!;
     expect(run.disabled).toBe(true);
     fireEvent.click(run);
     expect(onRunTest).not.toHaveBeenCalled();
@@ -86,13 +86,13 @@ describe('TreeViewGroup', () => {
   test('a file with tests and a discovery error still cannot run', () => {
     const file = makeFile('A.lean', [makeTest('a', ['A.lean'], 0)], { error: 'unknown identifier' });
     const { container } = renderGroup(file, visibleOf(file));
-    expect(getAction(getRow(container, 'A.lean'), 'Run Tests')!.disabled).toBe(true);
+    expect(getAction(getRow(container, 'A.lean'), 'Run Proofs')!.disabled).toBe(true);
   });
 
   test('an empty folder cannot run', () => {
     const folder = makeFolder('Empty', []);
     const { container } = renderGroup(folder, visibleOf(folder));
-    expect(getAction(getRow(container, 'Empty'), 'Run Tests')!.disabled).toBe(true);
+    expect(getAction(getRow(container, 'Empty'), 'Run Proofs')!.disabled).toBe(true);
   });
 
   test('reports expansion of each node with its own path only', async () => {

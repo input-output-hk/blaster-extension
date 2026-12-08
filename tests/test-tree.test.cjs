@@ -84,3 +84,21 @@ for (const hasTests of [false, true]) {
     assert.equal(workspace.nodes.CardanoLedgerApi.isOpen, false);
   });
 }
+
+test('UAL rows expose checker verdicts on their icons and open exported counterexamples', () => {
+  const target = 'pkg:exe:game';
+  for (const [status, verdict, icon] of [
+    ['invalid', 'Falsified', 'codicon-error'], ['valid', 'Verified', 'codicon-pass'],
+    ['valid', 'Witnessed', 'codicon-pass'], ['undetermined', 'Inconclusive', 'codicon-question'],
+  ]) {
+    const property = { id: 'p', name: 'malformed_datum', workspaceId: 'ws', group: [target], status,
+      isRunning: false, isWaiting: false, haskell: { generator: target, propertyId: 'malformed_datum' },
+      cardanoResult: { verdict, report: '/report.json', counterexample: status === 'invalid' ? '/cex.hs' : undefined } };
+    const node = { type: 'generator', name: target, isOpen: true, tests: { p: property } };
+    const workspace = { id: 'ws', path: '/game', isOpen: true, status, nodes: { [target]: node } };
+    const html = renderToStaticMarkup(React.createElement(TreeViewWorkspace, { workspace, visible: new Set([node, property]) }));
+    assert.ok(html.includes(`aria-label="${verdict}"`));
+    assert.ok(html.includes(icon));
+    if (status === 'invalid') assert.ok(html.includes('aria-label="Open Haskell Counterexample"'));
+  }
+});

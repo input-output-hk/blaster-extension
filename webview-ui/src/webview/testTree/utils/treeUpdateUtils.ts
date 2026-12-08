@@ -39,7 +39,7 @@ export const updateTest = (testTree: TestTree, test: Test): TestTree => {
             ...fileNode,
             tests: {
               ...fileNode.tests,
-              [test.id]: { ...existingTest, ...test },
+              [test.id]: test,
             },
           } as TestTreeFileNode;
         }

@@ -47,7 +47,7 @@ describe('TestTreeView', () => {
     c.status = 'invalid';
     sendTree(tree);
 
-    fireEvent.click(getAction(getRow(container, 'c'), 'Run Test')!);
+    fireEvent.click(getAction(getRow(container, 'c'), 'Run Proof')!);
     expect(postMessage).toHaveBeenLastCalledWith({
       type: 'test-tree-run', payload: { testRuns: [{ workspaceId: 'workspace', tests: [{ uri: 'Main.lean', ids: ['5:1'] }] }] },
     });

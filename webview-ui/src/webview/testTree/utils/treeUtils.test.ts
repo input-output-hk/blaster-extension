@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { getVisibleItems, parseFilterText } from './treeUtils';
+import { getGroupInfo, getPropertyTooltip, getVisibleItems, parseFilterText } from './treeUtils';
 
 import type { FilterContext } from './filterTags';
 
@@ -225,5 +225,56 @@ describe('getVisibleItems', () => {
     test('hides parents with no visible test left', () => {
       expect(getVisibleNames('nothing-matches')).toEqual([]);
     });
+  });
+});
+
+describe('Haskell properties', () => {
+  const AUCTION = 'docusaurus-examples:exe:example-ual-auction';
+  const property: Test = {
+    ...makeTest(`ual:${AUCTION}:outbids_exact`, 'outbids_exact', 'empty', '/ws/plutus/FormalSpec.hs'),
+    group: [AUCTION],
+    haskell: { generator: AUCTION, propertyId: 'outbids_exact', index: 0, kind: 'explicit' },
+  };
+  const generator: TestTreeGeneratorNode = {
+    type: 'generator',
+    name: AUCTION,
+    isOpen: false,
+    tests: { [property.id]: property },
+  };
+
+  test('an explicit title is available on hover at discovery', () => {
+    const explicit = { ...property, haskell: { ...property.haskell!, title: 'Outbids exactly' } };
+    expect(getPropertyTooltip(explicit)).toBe('outbids_exact\nOutbids exactly');
+    expect(getPropertyTooltip(mintValid)).toBeUndefined();
+  });
+
+  test('the hover picks up the title and scope when a template is generated', () => {
+    const template = { ...property.haskell!, kind: 'template' as const };
+    const test = { ...property, name: 'spendingOnly_purpose_isolation', haskell: template };
+    expect(getPropertyTooltip(test)).toBe(test.name);
+    const title = 'The compiled script accepts a context.';
+    expect(getPropertyTooltip({ ...test, haskell: { ...template, title, scope: 'spendingOnly' } }))
+      .toBe([test.name, title, 'Scope: spendingOnly'].join('\n'));
+  });
+
+  test('a generator group checks every property in one run', () => {
+    expect(getGroupInfo(generator)).toMatchObject({ tests: [{ uri: AUCTION }], isRunnable: true, status: 'empty' });
+  });
+
+  test('a mixed folder selects Haskell and Lean properties', () => {
+    const mixed: TestTreeFolderNode = { type: 'folder', name: 'mixed', isOpen: false, nodes: { [AUCTION]: generator, 'Mint.lean': mintFile } };
+    const { tests, isRunnable } = getGroupInfo(mixed);
+    expect(isRunnable).toBe(true);
+    expect(tests.map(selection => selection.uri)).toEqual([AUCTION, '']);
+  });
+
+  test('a generator is filtered like a file', () => {
+    const workspace: TestTreeWorkspaceNode = {
+      id: 'ws', path: '/ws/plutus', status: 'empty', isWaiting: false, isRunning: false, isOpen: false,
+      nodes: { [AUCTION]: generator },
+    };
+    const visible = getVisibleItems({ workspaces: { ws: workspace } }, { text: 'outbids' }, { openFiles: new Set() });
+    expect(visible.has(property)).toBe(true);
+    expect(visible.has(generator)).toBe(true);
   });
 });

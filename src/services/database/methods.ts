@@ -25,7 +25,14 @@ const toTest = (document: TestDocumentData): Test => ({
 		},
 	},
 	time: document.time,
+	...(document.cardanoResult && { cardanoResult: { ...document.cardanoResult } }),
+	...(document.haskell && { haskell: { ...document.haskell } }),
 });
+
+/**
+ * Orders Haskell properties as their generator lists them (assurance order). Other tests keep their order.
+ */
+const compareHaskellIndex = (a: Test, b: Test): number => (a.haskell?.index ?? 0) - (b.haskell?.index ?? 0);
 
 export const getTest = async (database: Database, workspaceId: string, testId: string): Promise<Test> => {
 	const testDocument: TestDocument | null = await database.tests.findOne({
@@ -91,6 +98,7 @@ export const handleTestUpdateEvent = async (database: Database, event: TestUpdat
 
 		const updateData: Partial<TestDocumentData> = {};
 		if (time !== undefined) updateData.time = time;
+		if (event.payload.cardanoResult) updateData.cardanoResult = event.payload.cardanoResult;
 		if (isRunning !== undefined) updateData.isRunning = isRunning;
 		if (isRunning === true) updateData.isWaiting = false;
 
@@ -149,7 +157,7 @@ export const handleTestRun = async (database: Database, testRuns: Array<TestRun>
 
 	await database.tests
 		.findByIds(testIds)
-		.update({ $set: { isWaiting: true, status: 'empty', time: undefined } });
+		.update({ $unset: { cardanoResult: true }, $set: { isWaiting: true, status: 'empty', time: undefined } });
 
 	await database.workspaces
 		.findByIds(workspaceIds)
@@ -162,7 +170,7 @@ export const handleTestRun = async (database: Database, testRuns: Array<TestRun>
 
 export const handleTestRunAll = async (database: Database): Promise<void> => {
 	await database.tests.find()
-		.update({ $set: { isWaiting: true, status: 'empty', time: undefined } });
+		.update({ $unset: { cardanoResult: true }, $set: { isWaiting: true, status: 'empty', time: undefined } });
 
 	await database.workspaces.find()
 		.update({ $set: { isWaiting: true, time: undefined } });
@@ -184,7 +192,7 @@ export const handleTestRunFailedEvent = async (database: Database, event: TestRu
 const createTestTree = (workspaceId: string, openState: Record<string, boolean>, tests: Array<Test>): GenericMap<TestTreeGroupNode> => {
 	const nodes: GenericMap<TestTreeGroupNode> = {};
 
-	for (const test of tests) {
+	for (const test of [...tests].sort(compareHaskellIndex)) {
 		const group = test.group.length > 0 ? test.group : [basename(test.location.path)];
 		let currentNodes = nodes;
 
@@ -194,7 +202,7 @@ const createTestTree = (workspaceId: string, openState: Record<string, boolean>,
 
 			if (index === group.length - 1) {
 				if (currentNodes[name] === undefined) {
-					currentNodes[name] = { type: 'file', name, isOpen, tests: {} } as TestTreeFileNode;
+					currentNodes[name] = { type: test.haskell ? 'generator' : 'file', name, isOpen, tests: {} } as TestTreeFileNode;
 				}
 				(currentNodes[name] as TestTreeFileNode).tests[test.id] = test;
 			} else {
@@ -283,6 +291,7 @@ export const storeTestTree = async (database: Database, testTree: TestTree, open
 			isWaiting: test.isWaiting,
 			isRunning: test.isRunning,
 			time: test.time,
+			haskell: test.haskell,
 		})));
 
 		await database.workspaces.upsert({
@@ -298,9 +307,25 @@ export const storeTestTree = async (database: Database, testTree: TestTree, open
 	return await fetchTestTree(database, openState);
 };
 
+/**
+ * Fills in a Haskell property's title and content (template properties only get them after generation).
+ */
+export const updateHaskellDetails = async (
+	database: Database,
+	workspaceId: string,
+	testId: string,
+	details: { title?: string; content?: string; scope?: string }
+): Promise<void> => {
+	const testDocument: TestDocument | null = await database.tests.findOne({
+		selector: { id: `${workspaceId}:${testId}` }
+	}).exec();
+	if (testDocument?.haskell === undefined) return;
+	await testDocument.update({ $set: { haskell: { ...testDocument.haskell, ...details } } });
+};
+
 export const clearTestResults = async (database: Database): Promise<void> => {
 	await database.testResults.find().remove();
-	await database.tests.find().update({ $set: { status: 'empty', time: undefined } });
+	await database.tests.find().update({ $unset: { cardanoResult: true }, $set: { status: 'empty', time: undefined } });
 	await database.workspaces.find().update({ $set: { status: 'empty', time: undefined } });
 };
 

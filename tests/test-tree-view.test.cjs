@@ -52,12 +52,15 @@ const setup = t => {
   const store = {
     onTestTreeUpdate: treeUpdates.event,
     onActionStateUpdate: actionStates.event,
+    onGeneratorStateUpdate: new vscode.EventEmitter().event,
+    onGenerationComplete: new vscode.EventEmitter().event,
     getActionState: () => ({ isBusy: false }),
     getTestTree: t.mock.fn(async () => structuredClone(TREE)),
     fetchTestTree: t.mock.fn(async () => structuredClone(TREE)),
     getIsBlasterMissing: t.mock.fn(() => false),
     getDiscoveryError: t.mock.fn(() => undefined),
     getDiscoveryFileErrors: t.mock.fn(() => []),
+    getTestResult: t.mock.fn(async () => ({ test: {} })),
     runTests: t.mock.fn(async () => {}),
     runAllTests: t.mock.fn(async () => {}),
     stopAll: t.mock.fn(),
@@ -104,8 +107,8 @@ test('activation registers the view, its commands and its listeners, with nothin
   const { providers, commands, contexts, context } = setup(t);
   assert.deepEqual([...providers.keys()], ['blaster-test-tree']);
   assert.deepEqual([...commands.keys()].sort(), [...COMMANDS].sort());
-  // The provider, six commands, three editor listeners and the action state listener
-  assert.equal(context.extension.subscriptions.length, 11);
+  // The provider, six commands, three editor listeners, the action state and two generator listeners
+  assert.equal(context.extension.subscriptions.length, 13);
   assert.equal(contexts.get('blaster.testTreeBusy'), false);
 });
 
@@ -251,6 +254,7 @@ test('incoming messages reach the store, the result view and VS Code with their 
   webview.receive({ type: 'test-tree-open-install-guide' });
 
   assert.deepEqual(store.runTests.mock.calls.map(call => call.arguments), [[testRuns]]);
+  await until(() => context.testResultView.open.mock.callCount() === 1);
   assert.deepEqual(context.testResultView.open.mock.calls.map(call => call.arguments), [['workspace', 'c']]);
   assert.deepEqual(store.updateOpenTestTreeNode.mock.calls.map(call => call.arguments), [[true, 'workspace', ['Ledger']]]);
   assert.deepEqual(executed, [['vscode.openFolder']]);
