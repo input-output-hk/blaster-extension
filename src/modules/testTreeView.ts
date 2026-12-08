@@ -225,8 +225,9 @@ export default class TestTreeView {
 
   private sendTestTreeToWebview(testTree: TestTree): void {
     if (this.webview !== null) {
-      // The webview shows the tree, not the empty view, when there is at least one workspace
-      this.setHasTestTree(Object.keys(testTree.workspaces).length > 0);
+      // The webview shows the tree, not the empty view, when at least one workspace has nodes
+      this.setHasTestTree(Object.values(testTree.workspaces)
+        .some(workspace => Object.keys(workspace.nodes).length > 0));
       this.webview.postMessage({ type: 'test-tree', payload: { testTree } } satisfies ExtensionToWebviewMessage);
     }
   }
