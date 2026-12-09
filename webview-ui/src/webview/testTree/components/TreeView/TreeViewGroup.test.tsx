@@ -7,7 +7,7 @@ import { allItems, flush, getAction, getRow, makeFile, makeFolder, makeTest, mak
 const renderGroup = (node: TestTreeGroupNode, visible = allItems({ workspaces: { workspace: makeTree().workspace } })) => {
   const props = {
     onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(),
-    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(),
+    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(), sortBy: 'location' as const,
   };
   const { container } = render(
     <TreeViewGroup node={node} workspaceId="workspace" path={[]} visible={visible} {...props} />

@@ -412,15 +412,19 @@ const visibleButtons = contexts => titleMenus.filter(({ when }) => when.split('&
   const term = clause.trim();
   const equals = term.match(/^([\w.]+) == ([\w.-]+)$/);
   if (equals) return contexts.get(equals[1]) === equals[2];
+  const notEquals = term.match(/^([\w.]+) != ([\w.-]+)$/);
+  if (notEquals) return contexts.get(notEquals[1]) !== notEquals[2];
   const key = term.match(/^(!?)([\w.]+)$/);
   assert.ok(key, `Unsupported when clause: ${term}`);
   return Boolean(contexts.get(key[2])) !== (key[1] === '!');
 })).map(({ command }) => command.replace('blaster-extension.', '')).sort();
 
-const IDLE_TREE = ['clearAllTests', 'collapseAllTests', 'refreshTestTree', 'runAllTests', 'showOutput'];
-const IDLE_NO_TREE = ['refreshTestTree', 'showOutput'];
-const BUSY_TREE = ['clearAllTests', 'collapseAllTests', 'showOutput', 'stopAllTests'];
-const BUSY_NO_TREE = ['showOutput', 'stopAllTests'];
+// The sort options are always shown, with Location ticked by default
+const SORT = ['sortTestsByLocationSelected', 'sortTestsByStatus'];
+const IDLE_TREE = ['clearAllTests', 'collapseAllTests', 'refreshTestTree', 'runAllTests', 'showOutput', ...SORT].sort();
+const IDLE_NO_TREE = ['refreshTestTree', 'showOutput', ...SORT].sort();
+const BUSY_TREE = ['clearAllTests', 'collapseAllTests', 'showOutput', 'stopAllTests', ...SORT].sort();
+const BUSY_NO_TREE = ['showOutput', 'stopAllTests', ...SORT].sort();
 
 const openView = (t, store, context) => {
   const contexts = new Map([['view', 'blaster-test-tree']]);

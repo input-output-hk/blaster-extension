@@ -6,7 +6,7 @@ import { getRow, makeFile, makeTest, makeTree, makeWorkspace } from '../../../..
 
 const renderTree = (testTree: TestTree) => {
   const props = { onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(), onUpdateOpenTestTreeNode: vi.fn(),
-    onOpenTestLocation: vi.fn(), onOpenBundleFile: vi.fn() };
+    onOpenTestLocation: vi.fn(), onOpenBundleFile: vi.fn(), sortBy: 'location' as const };
   const { container } = render(<TreeView testTree={testTree} editorFiles={{ openFiles: [] }} {...props} />);
   return { ...props, container };
 };

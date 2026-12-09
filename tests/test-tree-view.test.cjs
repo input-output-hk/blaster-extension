@@ -12,6 +12,8 @@ const TREE = { workspaces: { workspace: {
 const COMMANDS = [
   'blaster-extension.refreshTestTree', 'blaster-extension.runAllTests', 'blaster-extension.stopAllTests',
   'blaster-extension.clearAllTests', 'blaster-extension.collapseAllTests', 'blaster-extension.showOutput',
+  'blaster-extension.sortTestsByLocation', 'blaster-extension.sortTestsByStatus',
+  'blaster-extension.sortTestsByLocationSelected', 'blaster-extension.sortTestsByStatusSelected',
 ];
 
 /** A promise the test settles by hand. */
@@ -107,8 +109,8 @@ test('activation registers the view, its commands and its listeners, with nothin
   const { providers, commands, contexts, context } = setup(t);
   assert.deepEqual([...providers.keys()], ['blaster-test-tree']);
   assert.deepEqual([...commands.keys()].sort(), [...COMMANDS].sort());
-  // The provider, six commands, three editor listeners, the action state and two generator listeners
-  assert.equal(context.extension.subscriptions.length, 13);
+  // The provider, ten commands, three editor listeners, the action state and two generator listeners
+  assert.equal(context.extension.subscriptions.length, 17);
   assert.equal(contexts.get('blaster.testTreeBusy'), false);
 });
 

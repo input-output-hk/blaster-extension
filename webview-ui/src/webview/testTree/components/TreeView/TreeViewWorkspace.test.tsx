@@ -7,7 +7,7 @@ import { allItems, flush, getAction, getRow, makeTree, makeWorkspace } from '../
 const renderWorkspace = (workspace: TestTreeWorkspaceNode) => {
   const props = {
     onRunTest: vi.fn(), onFetchTestTree: vi.fn(), onOpenTestResult: vi.fn(),
-    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(),
+    onUpdateOpenTestTreeNode: vi.fn(), onContextMenu: vi.fn(), onOpenTestLocation: vi.fn(), sortBy: 'location' as const,
   };
   const visible = allItems({ workspaces: { [workspace.id]: workspace } });
   const { container } = render(<TreeViewWorkspace workspace={workspace} visible={visible} {...props} />);
