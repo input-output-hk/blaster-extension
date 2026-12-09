@@ -33,6 +33,21 @@ file. Explicit empty arrays (`tests: []` or `ids: []`) select nothing. Selected
 positions are validated before the run is expanded to all discovered tests in
 each selected file; unrelated files and workspaces are not changed.
 
+## Haskell property checks
+
+In a Plutus workspace, the Blaster view discovers properties through
+`scripts/blueprints/list-generators.js`. Use the play button beside a property
+to check its assurance ID, or beside a generator to check its entire bundle.
+Set **Blaster: Cardano Blaster Path** to your checker executable if
+`cardano-blaster` is outside VS Code’s PATH.
+
+The checker reads the generated files from a temporary directory and refreshes
+the checking environment. Hover over the status icon for the verdict. A green
+check means verified or witnessed, a red cross means a failed property, and a
+question mark means inconclusive or unchecked. The results button opens the
+exported Haskell counterexample or witness when available, otherwise the check
+report. Run artifacts remain in the system temporary directory.
+
 ## Local Development
 
 ```sh
@@ -45,17 +60,20 @@ Compilation builds the extension host into `out/` and React webviews into `build
 Open this extension project in VS Code and launch its Extension Development Host
 with F5. In that window, open a prepared Lean project and select the Blaster view.
 
-`npm test` checks action ordering, cancellation, result persistence, toolbar state,
-helper text, and tree expansion (including error-only folders) without requiring Lean.
+`npm test` runs the extension tests in `tests/` with Node's test runner, then the
+webview tests in `webview-ui` with Vitest. They check action ordering, cancellation,
+result persistence, toolbar state, helper text, tree expansion (including error-only
+folders), the tree view's messages, and the tree's screens and row actions, without
+requiring Lean or VS Code.
 
-Use **Blaster: Refresh Test Tree** to discover properties. Run individual tests,
-files, folders, workspaces, or **Blaster: Run All Tests**. Opening a test result
+Use **Blaster: Refresh Tree** to discover properties. Run individual tests,
+files, folders, workspaces, or **Blaster: Run All Proofs**. Opening a test result
 shows its latest state; **Blaster: Clear All Results** clears completed runs.
 Expansion state is retained during discovery in the current extension session,
 including folders containing only discovery errors.
 
 Discovery, validation runs, and clearing results share a single action queue.
-While work is pending, **Blaster: Stop All Tests** replaces the toolbar's run and
+While work is pending, **Blaster: Cancel** replaces the toolbar's run and
 refresh buttons. It kills the active CLI process and its children, discards queued
 actions, and returns unfinished properties to idle without deleting received results.
 Tree expansion and result viewing remain available while jobs run.

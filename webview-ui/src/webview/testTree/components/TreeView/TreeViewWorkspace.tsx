@@ -4,6 +4,10 @@ import TreeViewGroup from './TreeViewGroup';
 import TestStatusIcon from '../../../../components/TestStatusIcon';
 import useTreeItemState from '../../../../hooks/useTreeItemState';
 import { formatRunTime } from '../../../../utils/format';
+import { getGroupTests } from '../../utils/treeUtils';
+
+/** Tells whether a group holds at least one test that can be run. */
+const hasRunnableTests = (node: TestTreeGroupNode): boolean => getGroupTests(node).length > 0;
 
 interface TreeViewWorkspaceProps {
   workspace: TestTreeWorkspaceNode;
@@ -12,6 +16,7 @@ interface TreeViewWorkspaceProps {
   onRunTest: (testRuns: Array<TestRun>) => void;
   onFetchTestTree: () => void;
   onOpenTestResult: (workspaceId: string, testId: string) => void;
+  onOpenTestLocation: (location: TestLocation) => void;
   onUpdateOpenTestTreeNode: (isOpen: boolean, workspaceId: string, group?: Array<string>) => void;
   onContextMenu: (event: React.MouseEvent, item: TestTreeItem) => void;
 }
@@ -23,10 +28,11 @@ const TreeViewWorkspace: React.FC<TreeViewWorkspaceProps> = ({
   onRunTest,
   onFetchTestTree,
   onOpenTestResult,
+  onOpenTestLocation,
   onUpdateOpenTestTreeNode,
   onContextMenu
 }) => {
-  const isRunnable = Object.keys(workspace.nodes).length > 0 && !workspace.isRunning && !workspace.isWaiting;
+  const isRunnable = Object.values(workspace.nodes).some(hasRunnableTests) && !workspace.isRunning && !workspace.isWaiting;
   const name = workspace.path.split(/[/\\]/).filter(Boolean).at(-1) ?? workspace.path;
 
   const treeItemRef = useTreeItemState({
@@ -73,7 +79,7 @@ const TreeViewWorkspace: React.FC<TreeViewWorkspaceProps> = ({
           disabled={!isRunnable}
           onClickCapture={handleRunWorkspace}
           data-tooltip-id="tree-node-action"
-          data-tooltip-content="Run Tests"
+          data-tooltip-content="Run Proofs"
         >
           <i className="codicon codicon-run-all" />
         </button>
@@ -89,6 +95,7 @@ const TreeViewWorkspace: React.FC<TreeViewWorkspaceProps> = ({
           onRunTest={onRunTest}
           onFetchTestTree={onFetchTestTree}
           onOpenTestResult={onOpenTestResult}
+          onOpenTestLocation={onOpenTestLocation}
           onUpdateOpenTestTreeNode={onUpdateOpenTestTreeNode}
           onContextMenu={onContextMenu}
         />

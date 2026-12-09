@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { GenericWebviewViewProvider } from '../utils/webview';
+import { getGeneratorLabel } from '../services/generators';
 
 import type { BlasterContext } from '../extension';
 
@@ -38,12 +39,15 @@ export default class TestTreeView {
       vscode.window.onDidChangeActiveTextEditor(this.sendEditorFilesToWebview.bind(this)),
       vscode.window.onDidChangeVisibleTextEditors(this.sendEditorFilesToWebview.bind(this)),
       vscode.window.tabGroups.onDidChangeTabs(this.sendEditorFilesToWebview.bind(this)),
-      context.testStore.onActionStateUpdate(this.onActionStateUpdate.bind(this))
+      context.testStore.onActionStateUpdate(this.onActionStateUpdate.bind(this)),
+      context.testStore.onGeneratorStateUpdate(this.getTestTree.bind(this)),
+      context.testStore.onGenerationComplete(this.reportGenerationErrors.bind(this))
     );
 
     this.context.testStore.onTestTreeUpdate(this.onTestTreeUpdate.bind(this));
     this.onActionStateUpdate(this.context.testStore.getActionState());
     this.setSortBy(this.sortBy);
+    this.setHasTestTree(false);
   }
 
   public refreshTestTree(): void {
@@ -52,10 +56,24 @@ export default class TestTreeView {
     }
   }
 
+  /**
+   * Refreshes after files changed on disk, regenerating only the Haskell generators they affect.
+   * Does nothing when no generator is affected.
+   */
+  public refreshChangedFiles(paths: Array<string>): void {
+    if (!this.webview) return;
+    this.context.outputChannel.appendLine(`> Haskell sources changed, refreshing properties: ${paths.join(', ')}`);
+    this.fetchTestTree(false);
+  }
+
   private onWebviewResolved(webview: vscode.Webview, view: vscode.WebviewView): void {
     this.webview = webview;
+    // A new or closed view shows no tree until one is sent
+    this.setHasTestTree(false);
     view.onDidDispose(() => {
-      if (this.webview === webview) this.webview = null;
+      if (this.webview !== webview) return;
+      this.webview = null;
+      this.setHasTestTree(false);
     }, undefined, this.context.extension.subscriptions);
 
     this.webview.onDidReceiveMessage(
@@ -75,6 +93,12 @@ export default class TestTreeView {
             break;
           case 'test-tree-open-result':
             this.openTestResult(message.payload);
+            break;
+          case 'test-tree-open-location':
+            this.openTestLocation(message.payload);
+            break;
+          case 'test-tree-open-bundle-file':
+            this.openBundleFile(message.payload);
             break;
           case 'test-tree-update-open-state': {
             const { isOpen, workspaceId, group } = message.payload;
@@ -127,13 +151,13 @@ export default class TestTreeView {
     return false;
   }
 
-  private fetchTestTree(): void {
+  private fetchTestTree(regenerateAll = true): void {
     if (this.pendingFetch) {
       return
     };
     // Refresh clears the dependency error first; a newer proof run error stays
     if (this.context.statusBarItem.text === DEPENDENCY_STATUS) this.context.statusBarItem.hide();
-    this.pendingFetch = this.context.testStore.fetchTestTree().then(testTree => {
+    this.pendingFetch = this.context.testStore.fetchTestTree(regenerateAll).then(testTree => {
       if (testTree === undefined) return this.reportMissingDependency();
       this.sendTestTreeToWebview(testTree);
       this.reportDiscoveryFileErrors();
@@ -160,11 +184,27 @@ export default class TestTreeView {
     statusBarItem.text = DEPENDENCY_STATUS;
     statusBarItem.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
     statusBarItem.show();
+    this.setHasTestTree(false);
     void this.webview?.postMessage({ type: 'test-tree-dependency-error' } satisfies ExtensionToWebviewMessage);
   }
 
   private runTests(payload: TestRunPayload): void {
     this.context.testStore.runTests(payload.testRuns).catch(error => this.reportError(error));
+  }
+
+  /**
+   * Opens a test's source file in the editor and selects its range (a Lean site or a UAL annotation).
+   */
+  private openTestLocation({ path, range: { start, end } }: TestLocation): void {
+    const selection = new vscode.Range(start.line, start.character, end.line, end.character);
+    vscode.window.showTextDocument(vscode.Uri.file(path), { selection }).then(undefined, error => this.reportError(error));
+  }
+
+  /**
+   * Opens a file of a Haskell generator's generated bundle (read-only).
+   */
+  private openBundleFile(payload: OpenBundleFilePayload): void {
+    this.context.bundleDocuments.open(payload).catch(this.reportError.bind(this));
   }
 
   private runAllTests(): void {
@@ -240,16 +280,51 @@ export default class TestTreeView {
     });
   }
 
+  /**
+   * Shows one notification for a finished generation pass, listing the generators that failed.
+   */
+  private reportGenerationErrors(failedTargets: Array<string>): void {
+    if (failedTargets.length === 0) return;
+    const generators = failedTargets.map(getGeneratorLabel).join(', ');
+    void vscode.window.showErrorMessage(
+      `Bundle Generation Failed: ${generators}. View output for more details.`, 'Show Output'
+    ).then(this.handleGenerationErrorAction.bind(this));
+  }
+
+  /**
+   * Opens the Blaster output when "Show Output" is picked on the generation notification.
+   */
+  private handleGenerationErrorAction(action: string | undefined): void {
+    if (action) this.showOutput();
+  }
+
   private sendTestTreeErrorToWebview(): void {
+    this.setHasTestTree(false);
     void this.webview?.postMessage({ type: 'test-tree-error' } satisfies ExtensionToWebviewMessage);
   }
 
   private openTestResult(payload: OpenResultPayload): void {
-    this.context.testResultView.open(payload.workspaceId, payload.testId);
+    this.showResult(payload).catch(error => this.reportError(error));
+  }
+
+  /** Opens a native counterexample or report for UAL and the existing results view for Lean. */
+  private async showResult({ workspaceId, testId }: OpenResultPayload): Promise<void> {
+    const { test } = await this.context.testStore.getTestResult(workspaceId, testId);
+    if (!test.haskell) {
+      this.context.testResultView.open(workspaceId, testId);
+      return;
+    }
+    const result = test.cardanoResult;
+    const path = result?.counterexample ?? result?.report;
+    if (!path) throw new Error(result?.diagnostic ?? 'Run this property to see its result.');
+    await vscode.window.showTextDocument(vscode.Uri.file(path), { preview: true });
   }
 
   private sendTestTreeToWebview(testTree: TestTree): void {
     if (this.webview !== null) {
+      // The webview shows the tree, not the empty view, when at least one workspace has nodes
+      this.setHasTestTree(Object.values(testTree.workspaces)
+        .some(workspace => Object.keys(workspace.nodes).length > 0));
       this.webview.postMessage({ type: 'test-tree', payload: { testTree } } satisfies ExtensionToWebviewMessage);
     }
   }
@@ -275,6 +350,11 @@ export default class TestTreeView {
     if (this.webview !== null) {
       this.webview.postMessage({ type: 'test-tree-update', payload } satisfies ExtensionToWebviewMessage);
     }
+  }
+
+  private setHasTestTree(hasTestTree: boolean): void {
+    void vscode.commands.executeCommand('setContext', 'blaster.hasTestTree', hasTestTree)
+      .then(undefined, error => this.reportError(error));
   }
 
   private onActionStateUpdate(payload: TestTreeActionState): void {

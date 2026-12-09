@@ -12,6 +12,27 @@ type Test = {
   isRunning: boolean;
   time?: number;
   workspaceId: string;
+  haskell?: HaskellProperty;
+  cardanoResult?: CardanoPropertyResult;
+};
+
+type CardanoPropertyResult = {
+  verdict: string;
+  report?: string;
+  counterexample?: string;
+  diagnostic?: string;
+};
+
+// A UAL property found by a Haskell generator (scripts/blueprints/list-generators.js)
+type HaskellProperty = {
+  generator: string;
+  propertyId: string;
+  index: number;
+  kind: "explicit" | "template";
+  title?: string;
+  content?: string;
+  // The scripts a template property applies to (assurance `scope`), filled in after generation
+  scope?: string;
 };
 
 type TestRange = {
@@ -63,7 +84,7 @@ type TestTreeWorkspaceNode = TestWorkspace & {
 };
 
 type TestTreeGroupNode = {
-  type: "folder" | "file";
+  type: "folder" | "file" | "generator";
   name: string;
   isOpen: boolean;
 };
@@ -79,6 +100,21 @@ type TestTreeFileNode = TestTreeGroupNode & {
   error?: string;
 };
 
+// Bundle generation (`cabal run … --ndjson`) of one generator, after discovery
+type GeneratorState =
+  | { kind: "pending" }
+  | { kind: "generating" }
+  | { kind: "ready" }
+  | { kind: "error"; message: string };
+
+// A Haskell generator (Cabal executable target); its name is the full target
+type TestTreeGeneratorNode = TestTreeGroupNode & {
+  type: "generator";
+  tests: GenericMap<Test>;
+  error?: string;
+  state?: GeneratorState;
+};
+
 type TestTreeItem =
   | { type: "group"; workspaceId: string; node: TestTreeGroupNode }
   | { type: "test"; test: Test };
@@ -87,6 +123,7 @@ type DiscoveryFileError = {
   workspaceId: string;
   group: Array<string>;
   message: string;
+  type?: "generator";
 };
 
 type TestTreeFilter = {
@@ -206,6 +243,13 @@ type OpenResultPayload = {
   testId: string;
 };
 
+// Opens a generated bundle file: a property's checking context, or a pick of all the generator's files
+type OpenBundleFilePayload = {
+  workspaceId: string;
+  generator: string;
+  propertyId?: string;
+};
+
 type UpdateOpenStatePayload = {
   isOpen: boolean;
   workspaceId: string;
@@ -227,6 +271,8 @@ type WebviewToExtensionMessage =
   | { type: "test-tree-fetch" }
   | { type: "test-tree-run"; payload: TestRunPayload }
   | { type: "test-tree-open-result"; payload: OpenResultPayload }
+  | { type: "test-tree-open-location"; payload: TestLocation }
+  | { type: "test-tree-open-bundle-file"; payload: OpenBundleFilePayload }
   | { type: "test-tree-update-open-state"; payload: UpdateOpenStatePayload }
   | { type: "test-tree-open-folder" }
   | { type: "test-tree-open-install-guide" };
@@ -246,6 +292,7 @@ type TestUpdateEvent = TestEvent & {
     workspaceId: string;
     testId: string;
     status?: RunStatus;
+    cardanoResult?: CardanoPropertyResult;
     isRunning?: boolean;
     time?: number;
   };

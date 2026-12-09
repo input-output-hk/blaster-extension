@@ -1,10 +1,10 @@
-export const getTestRunLocation = (test: Pick<Test, 'group' | 'location'>): { uri: string; id: string } => ({
-  uri: test.group.join('/'),
-  id: `${test.location.range.start.line + 1}:${test.location.range.start.character + 1}`,
+export const getTestRunLocation = (test: Pick<Test, 'group' | 'location' | 'haskell'>): { uri: string; id: string } => ({
+  uri: test.haskell?.generator ?? test.group.join('/'),
+  id: test.haskell?.propertyId ?? `${test.location.range.start.line + 1}:${test.location.range.start.character + 1}`,
 });
 
 export const matchesTestRun = (
-  test: Pick<Test, 'workspaceId' | 'group' | 'location'>,
+  test: Pick<Test, 'workspaceId' | 'group' | 'location' | 'haskell'>,
   run: TestRun
 ): boolean => {
   if (test.workspaceId !== run.workspaceId) return false;
