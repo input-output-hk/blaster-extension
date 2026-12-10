@@ -6,10 +6,12 @@ import type { VscodeScrollable as VscodeScrollableElement } from '@vscode-elemen
 
 interface Props {
   isActive: boolean;
+  columns?: Array<string>;
+  style?: React.CSSProperties;
   children: React.ReactNode;
 }
 
-const ScrollableTable: React.FC<Props> = ({ isActive, children }) => {
+const ScrollableTable: React.FC<Props> = ({ isActive, columns, style, children }) => {
   const tableRef = useRef<VscodeTableElement | null>(null);
   const scrollTopRef = useRef(0);
 
@@ -25,6 +27,13 @@ const ScrollableTable: React.FC<Props> = ({ isActive, children }) => {
     return () => scrollable.removeEventListener('vsc-scrollable-scroll', handleScroll);
   }, []);
 
+  // Setting `columns` resets the column widths, so only set it when the widths change, not on every render.
+  const columnsKey = columns?.join(' ');
+  useEffect(() => {
+    if (columnsKey === undefined || !tableRef.current) return;
+    tableRef.current.columns = columnsKey.split(' ');
+  }, [columnsKey]);
+
   useEffect(() => {
     if (!isActive) return;
     requestAnimationFrame(() => {
@@ -37,6 +46,7 @@ const ScrollableTable: React.FC<Props> = ({ isActive, children }) => {
     <VscodeTable
       ref={tableRef}
       className="h-full flex-1 min-h-0 flex flex-col"
+      style={style}
       responsive resizable
     >
       {children}
