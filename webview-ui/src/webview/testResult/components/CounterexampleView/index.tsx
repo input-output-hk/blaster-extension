@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Toolbar from './Toolbar';
 import TableHeader from './TableHeader';
@@ -6,6 +6,7 @@ import TableBody from './TableBody';
 import ScrollableTable from '../../../../components/ScrollableTable';
 import Tooltip from '../../../../components/Tooltip';
 import { getCounterexampleRows, getExpandableRowIds, removeSubtreeIds } from '../../utils/counterexampleUtils';
+import { getSearchValues, isSearchActive, parseSearch, searchRows } from '../../utils/counterexampleSearch';
 
 import type { CounterexampleRow } from '../../utils/counterexampleUtils';
 
@@ -42,14 +43,36 @@ const isExpandedRow = (row: CounterexampleRow): boolean => row.isExpanded;
 const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => {
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [fullValueIds, setFullValueIds] = useState<ReadonlySet<string>>(new Set());
+  const [searchText, setSearchText] = useState('');
   const steps = testResult.steps ?? [];
   const rows = getCounterexampleRows(steps, expandedIds);
+  // Search looks at every row, collapsed ones included
+  const allRows = getCounterexampleRows(steps, new Set(getExpandableRowIds(steps)));
+  const query = parseSearch(searchText);
+  const visibleRows = isSearchActive(query) ? searchRows(allRows, query) : rows;
+  const searchValues = getSearchValues(allRows);
   const columns = [`${NAME_COLUMN_PX}px`, ...new Array<string>(steps.length).fill('auto')];
   // Step columns share the table width: the table fills the panel, but never so narrow that a step column is under 150px.
   const tableStyle = {
     width: `max(${NAME_COLUMN_PX + steps.length * STEP_COLUMN_MIN_PX}px, 100%)`
   };
   const isTableExpanded = rows.some(isExpandedRow);
+
+  /**
+   * Clears the search when another test is shown or the table tab is left, so the search never persists.
+   */
+  const clearSearch = (): void => {
+    setSearchText('');
+  };
+
+  useEffect(clearSearch, [test.workspaceId, test.id, isActive]);
+
+  /**
+   * Stores the search text. The table is filtered on the next render.
+   */
+  const handleChangeSearch = (text: string): void => {
+    setSearchText(text);
+  };
 
   /**
    * Expands a collapsed row or collapses an expanded one. Nested rows keep their state while hidden.
@@ -84,8 +107,11 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
   return (
   <div className="flex flex-col h-full border border-[var(--vscode-sideBar-border)]">
     <Toolbar
+      searchText={searchText}
+      searchValues={searchValues}
       isTableExpanded={isTableExpanded}
       disabled={!rows.some(isExpandableRow)}
+      onChangeSearch={handleChangeSearch}
       onToggleTable={handleToggleTable}
     />
     <div className="flex flex-1 min-h-0 flex-col overflow-x-auto overflow-y-hidden">
@@ -97,7 +123,7 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
       >
         <TableHeader headers={['Variable Name', ...steps.map(toStepHeader)]} />
         <TableBody
-          rows={rows}
+          rows={visibleRows}
           fullValueIds={fullValueIds}
           onToggleRow={handleToggleRow}
           onToggleSubtree={handleToggleSubtree}

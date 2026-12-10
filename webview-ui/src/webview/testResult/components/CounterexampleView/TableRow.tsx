@@ -31,6 +31,7 @@ const updateTruncatedColumns = (column: number, isTruncated: boolean) =>
 
 const TableRow: React.FC<Props> = ({ row, index, isFullValue, onToggleRow, onToggleSubtree, onToggleFullValue }) => {
   const [truncatedColumns, setTruncatedColumns] = useState<ReadonlySet<number>>(new Set());
+  const supportingText = row.path === undefined ? row.type : `${row.type} · ${row.path}`;
   const hasFullValueToggle = !row.isExpandable && (truncatedColumns.size > 0 || isFullValue);
 
   /**
@@ -58,7 +59,7 @@ const TableRow: React.FC<Props> = ({ row, index, isFullValue, onToggleRow, onTog
           }
           <div className="min-w-0 flex-1">
             <span className="block truncate" title={row.name}>{row.name}</span>
-            <span className="block truncate text-xs text-[var(--vscode-descriptionForeground)]" title={row.type}>{row.type}</span>
+            <span className="block truncate text-xs text-[var(--vscode-descriptionForeground)]" title={supportingText}>{supportingText}</span>
           </div>
           {row.isExpandable && row.depth === 0 &&
             <RowToggleButton
