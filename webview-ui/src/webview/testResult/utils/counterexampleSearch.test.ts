@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { applySuggestion, getRowPath, getSearchValues, getSuggestions, matchesQuery, parseSearch, searchRows } from './counterexampleSearch';
+import { applySuggestion, getRowPath, getSearchValues, getSuggestions, matchesQuery, parseSearch, searchRows, tokenizeSearch } from './counterexampleSearch';
 
 import type { CounterexampleRow } from './counterexampleUtils';
-import type { SearchValues } from './counterexampleSearch';
+import type { SearchToken, SearchValues } from './counterexampleSearch';
 
 /** Builds a table row with defaults for the fields search doesn't read. */
 const makeRow = (id: string, type: string, depth = 0): CounterexampleRow => ({
@@ -137,5 +137,29 @@ describe('applySuggestion', () => {
   it('inserts a picked value in place of the typed term', () => {
     const [suggestion] = getSuggestions('type: List In', 13, values);
     expect(applySuggestion('type: List In', suggestion)).toEqual({ text: 'type: List Integer', cursor: 18 });
+  });
+});
+
+describe('tokenizeSearch', () => {
+  const names = ['foobar', 'ownerHash'];
+
+  /** Joins the token texts back into one string. */
+  const join = (tokens: Array<SearchToken>): string => tokens.map(token => token.text).join('');
+
+  /** Lists the texts of the valid tokens. */
+  const validTexts = (tokens: Array<SearchToken>): Array<string> =>
+    tokens.filter(token => token.isValid).map(token => token.text);
+
+  it('keeps the exact text', () => {
+    const text = 'x name: foo ,  Owner, qux type: List Integer name: bar';
+    expect(join(tokenizeSearch(text, names))).toBe(text);
+  });
+
+  it('marks name terms that match a known name, by substring and any case', () => {
+    expect(validTexts(tokenizeSearch('name: foo, OWNERhash, qux', names))).toEqual(['foo', 'OWNERhash']);
+  });
+
+  it('never marks type terms, repeated prefixes or text without a prefix', () => {
+    expect(validTexts(tokenizeSearch('foo type: foobar name: qux name: foo', names))).toEqual([]);
   });
 });

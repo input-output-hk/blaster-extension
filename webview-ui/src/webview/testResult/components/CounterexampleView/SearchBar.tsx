@@ -1,10 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 import TagDropdown from '../../../../components/TagDropdown';
-import { applySuggestion, getSuggestions } from '../../utils/counterexampleSearch';
+import { applySuggestion, getSuggestions, tokenizeSearch } from '../../utils/counterexampleSearch';
 
 import type { DropdownTag } from '../../../../components/TagDropdown';
-import type { SearchSuggestion, SearchValues } from '../../utils/counterexampleSearch';
+import type { SearchSuggestion, SearchToken, SearchValues } from '../../utils/counterexampleSearch';
+
+/** Renders one token of the colored layer, in the link color when it's a valid name term. */
+const renderToken = (token: SearchToken, index: number) => (
+  <span key={index} className={token.isValid ? 'text-[var(--vscode-textLink-foreground)]' : undefined}>
+    {token.text}
+  </span>
+);
 
 /** Shows a search suggestion (a prefix or a name/type) as a dropdown row. */
 const toDropdownTag = (suggestion: SearchSuggestion): DropdownTag => ({
@@ -23,6 +30,7 @@ const SearchBar: React.FC<Props> = ({ text, values, onChangeText }) => {
   const [isListDismissed, setIsListDismissed] = useState<boolean>(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const pendingCursorRef = useRef<number | null>(null);
+  const mirrorRef = useRef<HTMLDivElement | null>(null);
 
   /** After a suggestion is applied, puts the cursor right after it once the new text is rendered. */
   const restoreCursor = () => {
@@ -33,6 +41,13 @@ const SearchBar: React.FC<Props> = ({ text, values, onChangeText }) => {
   };
 
   useLayoutEffect(restoreCursor, [text]);
+
+  /** Scrolls the colored layer like the input, so long text stays aligned with the caret. */
+  const syncMirrorScroll = () => {
+    if (mirrorRef.current && inputRef.current) mirrorRef.current.scrollLeft = inputRef.current.scrollLeft;
+  };
+
+  useLayoutEffect(syncMirrorScroll);
 
   const suggestions = cursor === null ? [] : getSuggestions(text, cursor, values);
   const isListOpen = suggestions.length > 0 && !isListDismissed;
@@ -69,6 +84,11 @@ const SearchBar: React.FC<Props> = ({ text, values, onChangeText }) => {
     setCursor(result.cursor);
     setHighlightedIndex(0);
     onChangeText(result.text);
+  };
+
+  /** Keeps the colored layer aligned when the input scrolls without a re-render. */
+  const handleScroll = () => {
+    syncMirrorScroll();
   };
 
   /** Empties the search, which shows the whole table again. */
@@ -110,10 +130,17 @@ const SearchBar: React.FC<Props> = ({ text, values, onChangeText }) => {
 
   return (
     <div className="relative flex-1 min-w-0">
+      <div
+        ref={mirrorRef}
+        aria-hidden="true"
+        className="absolute inset-0 overflow-hidden whitespace-pre pl-2 pr-7 py-1 text-sm leading-5 rounded-[var(--vscode-cornerRadius-small)] border border-transparent bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] pointer-events-none"
+      >
+        {tokenizeSearch(text, values.name).map(renderToken)}
+      </div>
       <input
         ref={inputRef}
         type="text"
-        className="w-full pl-2 pr-7 py-1 text-sm rounded-[var(--vscode-cornerRadius-small)] border border-[var(--vscode-commandCenter-border)] bg-[var(--vscode-input-background)] text-[var(--vscode-input-foreground)] placeholder:text-[var(--vscode-input-placeholderForeground)] outline-none focus:border-[var(--vscode-focusBorder)]"
+        className="relative w-full pl-2 pr-7 py-1 text-sm leading-5 rounded-[var(--vscode-cornerRadius-small)] border border-[var(--vscode-commandCenter-border)] bg-transparent text-transparent caret-[var(--vscode-input-foreground)] placeholder:text-[var(--vscode-input-placeholderForeground)] outline-none focus:border-[var(--vscode-focusBorder)]"
         placeholder="Search (e.g. name: datum, redeemer type: Integer)"
         value={text}
         onChange={handleInput}
@@ -121,6 +148,7 @@ const SearchBar: React.FC<Props> = ({ text, values, onChangeText }) => {
         onSelect={handleSelect}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
+        onScroll={handleScroll}
       />
       {text !== '' && (
         <button

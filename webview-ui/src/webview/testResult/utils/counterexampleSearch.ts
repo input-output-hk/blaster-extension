@@ -211,3 +211,55 @@ export const applySuggestion = (text: string, suggestion: SearchSuggestion): { t
   const before = text.slice(0, suggestion.from) + suggestion.insert;
   return { text: before + text.slice(suggestion.to), cursor: before.length };
 };
+
+// One piece of the search text, for the colored layer behind the input
+export type SearchToken = { text: string; isValid: boolean };
+
+/** Tells whether a name term matches at least one known name (substring, any case). */
+const isKnownTerm = (term: string, names: Array<string>): boolean => {
+  const normalized = normalize(term);
+  if (normalized === '') return false;
+  for (const name of names) {
+    if (normalize(name).includes(normalized)) return true;
+  }
+  return false;
+};
+
+/** Splits one term into leading spaces, the term and trailing spaces, so only the term is colored. */
+const pushTerm = (tokens: Array<SearchToken>, part: string, names: Array<string>): void => {
+  const [, lead, term, trail] = /^(\s*)(.*?)(\s*)$/s.exec(part) ?? ['', '', part, ''];
+  tokens.push({ text: lead, isValid: false });
+  tokens.push({ text: term, isValid: isKnownTerm(term, names) });
+  tokens.push({ text: trail, isValid: false });
+};
+
+/** Tells whether a token has text to render. */
+const hasText = (token: SearchToken): boolean => token.text !== '';
+
+/**
+ * Splits the search text into tokens whose concatenation is exactly the text. Name terms that match a
+ * known variable are valid. Prefixes, commas, type terms, repeated prefixes and ignored text are not.
+ * @example tokenizeSearch('name: foo, x', ['foobar']) // 'name:', ' ', 'foo' (valid), ',', ' ', 'x'
+ */
+export const tokenizeSearch = (text: string, names: Array<string>): Array<SearchToken> => {
+  const tokens: Array<SearchToken> = [];
+  const seen = new Set<SearchKind>();
+  const matches = getPrefixMatches(text);
+  let last = 0;
+  for (const [index, match] of matches.entries()) {
+    const end = matches[index + 1]?.start ?? text.length;
+    tokens.push({ text: text.slice(last, match.end), isValid: false });
+    if (match.kind === 'name' && !seen.has(match.kind)) {
+      for (const part of text.slice(match.end, end).split(/(,)/)) {
+        if (part === ',') tokens.push({ text: part, isValid: false });
+        else pushTerm(tokens, part, names);
+      }
+    } else {
+      tokens.push({ text: text.slice(match.end, end), isValid: false });
+    }
+    seen.add(match.kind);
+    last = end;
+  }
+  tokens.push({ text: text.slice(last), isValid: false });
+  return tokens.filter(hasText);
+};
