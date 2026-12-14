@@ -104,9 +104,13 @@ describe('getSuggestions', () => {
     expect(labelsAt('')).toEqual(['name:', 'type:']);
   });
 
-  it('offers nothing right after a prefix or a comma', () => {
+  it('offers nothing right after a prefix', () => {
     expect(labelsAt('name: ')).toEqual([]);
-    expect(labelsAt('name: foo, ')).toEqual([]);
+  });
+
+  it('offers the values not typed yet right after a comma, with or without a space', () => {
+    expect(labelsAt('name: foo,')).toEqual(['bar', 'foobar']);
+    expect(labelsAt('name: foo, ')).toEqual(['bar', 'foobar']);
   });
 
   it('autocompletes names by substring while typing a name term', () => {

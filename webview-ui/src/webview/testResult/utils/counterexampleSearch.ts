@@ -181,8 +181,14 @@ export const getSuggestions = (text: string, cursor: number, values: SearchValue
 
   const termStart = Math.max(segment.end, text.lastIndexOf(',', cursor - 1) + 1);
   const term = text.slice(termStart, cursor);
-  // Right after `name: ` or `, `: the user is about to type a term
-  if (term.trim() === '') return [];
+  // Right after `name: `: the user is about to type a term
+  if (term.trim() === '' && termStart === segment.end) return [];
+  // Right after `,` or `, `: offer every value not typed yet
+  if (term.trim() === '') {
+    const query = parseSearch(text);
+    const typed = segment.kind === 'name' ? query.names : query.types;
+    return getValueSuggestions(text, cursor, cursor, values[segment.kind], typed);
+  }
 
   const suggestions: Array<SearchSuggestion> = [];
   const wordStart = getWordStart(text, cursor);
