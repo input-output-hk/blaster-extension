@@ -1,0 +1,3448 @@
+{
+  "type": "propertyVerificationCompleted",
+  "payload": {
+    "propertyId": "3f9a1c7e5b2d8f40a6e1c9b7d3f5a2e8",
+    "propertyName": "noDeadlock",
+    "runInfo": {
+      "bmcDepth": 4,
+      "kInductionDepth": 0,
+      "numberOfVariables": 11
+    },
+    "result": {
+      "status": "falsified",
+      "durationMs": 22.91,
+      "counterexampleTrace": {
+        "transactions": [
+          {
+            "stepNumber": 0,
+            "variables": [
+              {
+                "name": "scriptContext",
+                "type": "v3.ScriptContext",
+                "value": {
+                  "fields": [
+                    {
+                      "name": "scriptContextTxInfo",
+                      "type": "v3.TxInfo",
+                      "value": {
+                        "fields": [
+                          {
+                            "name": "txInfoInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxInInfo",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txInInfoOutRef",
+                                        "type": "v3.TxOutRef",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutRefId",
+                                              "type": "v3.TxId",
+                                              "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b70"
+                                            },
+                                            {
+                                              "name": "txOutRefIdx",
+                                              "type": "Int",
+                                              "value": "0"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txInInfoResolved",
+                                        "type": "v3.TxOut",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutAddress",
+                                              "type": "v3.Address",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "addressCredential",
+                                                    "type": "v3.Credential",
+                                                    "value": {
+                                                      "constructor": "ScriptCredential",
+                                                      "fields": [
+                                                        {
+                                                          "name": "hash",
+                                                          "type": "v3.ScriptHash",
+                                                          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "addressStakingCredential",
+                                                    "type": "Option v3.StakingCredential",
+                                                    "value": {
+                                                      "constructor": "none",
+                                                      "fields": []
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutValue",
+                                              "type": "v3.Value",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "name": "[0]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": ""
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": ""
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "5000000"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "[1]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": "4f7261636c654e4654"
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "1"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutDatum",
+                                              "type": "v3.OutputDatum",
+                                              "value": {
+                                                "constructor": "OutputDatum",
+                                                "fields": [
+                                                  {
+                                                    "name": "datum",
+                                                    "type": "Data",
+                                                    "value": {
+                                                      "constructor": 0,
+                                                      "fields": [
+                                                        {
+                                                          "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                        },
+                                                        {
+                                                          "int": "17"
+                                                        },
+                                                        {
+                                                          "int": "1735689600000"
+                                                        },
+                                                        {
+                                                          "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutReferenceScript",
+                                              "type": "Option v3.ScriptHash",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoReferenceInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoOutputs",
+                            "type": "List v3.TxOut",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "ScriptCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.ScriptHash",
+                                                    "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "4820000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "[1]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": "4f7261636c654e4654"
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "OutputDatum",
+                                          "fields": [
+                                            {
+                                              "name": "datum",
+                                              "type": "Data",
+                                              "value": {
+                                                "constructor": 0,
+                                                "fields": [
+                                                  {
+                                                    "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  },
+                                                  {
+                                                    "int": "12"
+                                                  },
+                                                  {
+                                                    "int": "1735689600000"
+                                                  },
+                                                  {
+                                                    "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "[1]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "PubKeyCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.PubKeyHash",
+                                                    "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "2000000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "NoOutputDatum",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoFee",
+                            "type": "v3.Lovelace",
+                            "value": "180000"
+                          },
+                          {
+                            "name": "txInfoMint",
+                            "type": "v3.Value",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTxCerts",
+                            "type": "List v3.TxCert",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoWdrl",
+                            "type": "Map v3.Credential v3.Lovelace",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoValidRange",
+                            "type": "v3.POSIXTimeRange",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "ivFrom",
+                                  "type": "v3.LowerBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "Finite",
+                                          "fields": [
+                                            {
+                                              "name": "time",
+                                              "type": "v3.POSIXTime",
+                                              "value": "1735689600000"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "ivTo",
+                                  "type": "v3.UpperBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "PosInf",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoSignatories",
+                            "type": "List v3.PubKeyHash",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoRedeemers",
+                            "type": "Map v3.ScriptPurpose v3.Redeemer",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.ScriptPurpose × v3.Redeemer",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "v3.ScriptPurpose",
+                                        "value": {
+                                          "constructor": "Spending",
+                                          "fields": [
+                                            {
+                                              "name": "txOutRef",
+                                              "type": "v3.TxOutRef",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "txOutRefId",
+                                                    "type": "v3.TxId",
+                                                    "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b70"
+                                                  },
+                                                  {
+                                                    "name": "txOutRefIdx",
+                                                    "type": "Int",
+                                                    "value": "0"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Data",
+                                        "value": {
+                                          "constructor": 1,
+                                          "fields": [
+                                            {
+                                              "int": "5"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoData",
+                            "type": "Map v3.DatumHash v3.Datum",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoId",
+                            "type": "v3.TxId",
+                            "value": "c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b79b1f6c2e4a7d3b8f0e5c1a9d7b3f6e20"
+                          },
+                          {
+                            "name": "txInfoVotes",
+                            "type": "Map v3.Voter (Map v3.GovernanceActionId v3.Vote)",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoProposalProcedures",
+                            "type": "List v3.ProposalProcedure",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoCurrentTreasuryAmount",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTreasuryDonation",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextRedeemer",
+                      "type": "Data",
+                      "value": {
+                        "constructor": 1,
+                        "fields": [
+                          {
+                            "int": "5"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextScriptInfo",
+                      "type": "v3.ScriptInfo",
+                      "value": {
+                        "constructor": "SpendingScript",
+                        "fields": [
+                          {
+                            "name": "txOutRef",
+                            "type": "v3.TxOutRef",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "txOutRefId",
+                                  "type": "v3.TxId",
+                                  "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b70"
+                                },
+                                {
+                                  "name": "txOutRefIdx",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "datum",
+                            "type": "Option Data",
+                            "value": {
+                              "constructor": "some",
+                              "fields": [
+                                {
+                                  "name": "val",
+                                  "type": "Data",
+                                  "value": {
+                                    "constructor": 0,
+                                    "fields": [
+                                      {
+                                        "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                      },
+                                      {
+                                        "int": "17"
+                                      },
+                                      {
+                                        "int": "1735689600000"
+                                      },
+                                      {
+                                        "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "datum",
+                "type": "Data",
+                "value": {
+                  "constructor": 0,
+                  "fields": [
+                    {
+                      "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                    },
+                    {
+                      "int": "12"
+                    },
+                    {
+                      "int": "1735689600000"
+                    },
+                    {
+                      "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "redeemer",
+                "type": "Data",
+                "value": {
+                  "constructor": 1,
+                  "fields": [
+                    {
+                      "int": "5"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "fee",
+                "type": "Int",
+                "value": "180000",
+                "discarded": false
+              },
+              {
+                "name": "balance",
+                "type": "Int",
+                "value": "12",
+                "discarded": false
+              },
+              {
+                "name": "ownerHash",
+                "type": "ByteString",
+                "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855",
+                "discarded": false
+              },
+              {
+                "name": "isSignedByOwner",
+                "type": "Bool",
+                "value": false,
+                "discarded": false
+              },
+              {
+                "name": "policyId",
+                "type": "ByteString",
+                "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3",
+                "discarded": true
+              },
+              {
+                "name": "validityStart",
+                "type": "Int",
+                "value": "1735689600000",
+                "discarded": false
+              },
+              {
+                "name": "invariantHolds",
+                "type": "Bool",
+                "value": true,
+                "discarded": false
+              },
+              {
+                "name": "failureMessage",
+                "type": "String",
+                "value": "initialising",
+                "discarded": false
+              }
+            ]
+          },
+          {
+            "stepNumber": 1,
+            "variables": [
+              {
+                "name": "scriptContext",
+                "type": "v3.ScriptContext",
+                "value": {
+                  "fields": [
+                    {
+                      "name": "scriptContextTxInfo",
+                      "type": "v3.TxInfo",
+                      "value": {
+                        "fields": [
+                          {
+                            "name": "txInfoInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxInInfo",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txInInfoOutRef",
+                                        "type": "v3.TxOutRef",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutRefId",
+                                              "type": "v3.TxId",
+                                              "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b71"
+                                            },
+                                            {
+                                              "name": "txOutRefIdx",
+                                              "type": "Int",
+                                              "value": "0"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txInInfoResolved",
+                                        "type": "v3.TxOut",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutAddress",
+                                              "type": "v3.Address",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "addressCredential",
+                                                    "type": "v3.Credential",
+                                                    "value": {
+                                                      "constructor": "ScriptCredential",
+                                                      "fields": [
+                                                        {
+                                                          "name": "hash",
+                                                          "type": "v3.ScriptHash",
+                                                          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "addressStakingCredential",
+                                                    "type": "Option v3.StakingCredential",
+                                                    "value": {
+                                                      "constructor": "none",
+                                                      "fields": []
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutValue",
+                                              "type": "v3.Value",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "name": "[0]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": ""
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": ""
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "5000000"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "[1]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": "4f7261636c654e4654"
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "1"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutDatum",
+                                              "type": "v3.OutputDatum",
+                                              "value": {
+                                                "constructor": "OutputDatum",
+                                                "fields": [
+                                                  {
+                                                    "name": "datum",
+                                                    "type": "Data",
+                                                    "value": {
+                                                      "constructor": 0,
+                                                      "fields": [
+                                                        {
+                                                          "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                        },
+                                                        {
+                                                          "int": "12"
+                                                        },
+                                                        {
+                                                          "int": "1735689600000"
+                                                        },
+                                                        {
+                                                          "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutReferenceScript",
+                                              "type": "Option v3.ScriptHash",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoReferenceInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoOutputs",
+                            "type": "List v3.TxOut",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "ScriptCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.ScriptHash",
+                                                    "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "4820000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "[1]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": "4f7261636c654e4654"
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "OutputDatum",
+                                          "fields": [
+                                            {
+                                              "name": "datum",
+                                              "type": "Data",
+                                              "value": {
+                                                "constructor": 0,
+                                                "fields": [
+                                                  {
+                                                    "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  },
+                                                  {
+                                                    "int": "7"
+                                                  },
+                                                  {
+                                                    "int": "1735689600000"
+                                                  },
+                                                  {
+                                                    "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "[1]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "PubKeyCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.PubKeyHash",
+                                                    "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "2000000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "NoOutputDatum",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoFee",
+                            "type": "v3.Lovelace",
+                            "value": "180000"
+                          },
+                          {
+                            "name": "txInfoMint",
+                            "type": "v3.Value",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTxCerts",
+                            "type": "List v3.TxCert",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoWdrl",
+                            "type": "Map v3.Credential v3.Lovelace",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoValidRange",
+                            "type": "v3.POSIXTimeRange",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "ivFrom",
+                                  "type": "v3.LowerBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "Finite",
+                                          "fields": [
+                                            {
+                                              "name": "time",
+                                              "type": "v3.POSIXTime",
+                                              "value": "1735689600000"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "ivTo",
+                                  "type": "v3.UpperBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "PosInf",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoSignatories",
+                            "type": "List v3.PubKeyHash",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoRedeemers",
+                            "type": "Map v3.ScriptPurpose v3.Redeemer",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.ScriptPurpose × v3.Redeemer",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "v3.ScriptPurpose",
+                                        "value": {
+                                          "constructor": "Spending",
+                                          "fields": [
+                                            {
+                                              "name": "txOutRef",
+                                              "type": "v3.TxOutRef",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "txOutRefId",
+                                                    "type": "v3.TxId",
+                                                    "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b71"
+                                                  },
+                                                  {
+                                                    "name": "txOutRefIdx",
+                                                    "type": "Int",
+                                                    "value": "0"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Data",
+                                        "value": {
+                                          "constructor": 1,
+                                          "fields": [
+                                            {
+                                              "int": "5"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoData",
+                            "type": "Map v3.DatumHash v3.Datum",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoId",
+                            "type": "v3.TxId",
+                            "value": "c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b79b1f6c2e4a7d3b8f0e5c1a9d7b3f6e21"
+                          },
+                          {
+                            "name": "txInfoVotes",
+                            "type": "Map v3.Voter (Map v3.GovernanceActionId v3.Vote)",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoProposalProcedures",
+                            "type": "List v3.ProposalProcedure",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoCurrentTreasuryAmount",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTreasuryDonation",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextRedeemer",
+                      "type": "Data",
+                      "value": {
+                        "constructor": 1,
+                        "fields": [
+                          {
+                            "int": "5"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextScriptInfo",
+                      "type": "v3.ScriptInfo",
+                      "value": {
+                        "constructor": "SpendingScript",
+                        "fields": [
+                          {
+                            "name": "txOutRef",
+                            "type": "v3.TxOutRef",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "txOutRefId",
+                                  "type": "v3.TxId",
+                                  "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b71"
+                                },
+                                {
+                                  "name": "txOutRefIdx",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "datum",
+                            "type": "Option Data",
+                            "value": {
+                              "constructor": "some",
+                              "fields": [
+                                {
+                                  "name": "val",
+                                  "type": "Data",
+                                  "value": {
+                                    "constructor": 0,
+                                    "fields": [
+                                      {
+                                        "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                      },
+                                      {
+                                        "int": "12"
+                                      },
+                                      {
+                                        "int": "1735689600000"
+                                      },
+                                      {
+                                        "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "datum",
+                "type": "Data",
+                "value": {
+                  "constructor": 0,
+                  "fields": [
+                    {
+                      "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                    },
+                    {
+                      "int": "7"
+                    },
+                    {
+                      "int": "1735689600000"
+                    },
+                    {
+                      "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "redeemer",
+                "type": "Data",
+                "value": {
+                  "constructor": 1,
+                  "fields": [
+                    {
+                      "int": "5"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "fee",
+                "type": "Int",
+                "value": "180000",
+                "discarded": false
+              },
+              {
+                "name": "balance",
+                "type": "Int",
+                "value": "7",
+                "discarded": false
+              },
+              {
+                "name": "ownerHash",
+                "type": "ByteString",
+                "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855",
+                "discarded": false
+              },
+              {
+                "name": "isSignedByOwner",
+                "type": "Bool",
+                "value": false,
+                "discarded": false
+              },
+              {
+                "name": "policyId",
+                "type": "ByteString",
+                "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3",
+                "discarded": true
+              },
+              {
+                "name": "validityStart",
+                "type": "Int",
+                "value": "1735689600000",
+                "discarded": false
+              },
+              {
+                "name": "invariantHolds",
+                "type": "Bool",
+                "value": true,
+                "discarded": false
+              },
+              {
+                "name": "failureMessage",
+                "type": "String",
+                "value": "initialising",
+                "discarded": false
+              }
+            ]
+          },
+          {
+            "stepNumber": 2,
+            "variables": [
+              {
+                "name": "scriptContext",
+                "type": "v3.ScriptContext",
+                "value": {
+                  "fields": [
+                    {
+                      "name": "scriptContextTxInfo",
+                      "type": "v3.TxInfo",
+                      "value": {
+                        "fields": [
+                          {
+                            "name": "txInfoInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxInInfo",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txInInfoOutRef",
+                                        "type": "v3.TxOutRef",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutRefId",
+                                              "type": "v3.TxId",
+                                              "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b72"
+                                            },
+                                            {
+                                              "name": "txOutRefIdx",
+                                              "type": "Int",
+                                              "value": "0"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txInInfoResolved",
+                                        "type": "v3.TxOut",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutAddress",
+                                              "type": "v3.Address",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "addressCredential",
+                                                    "type": "v3.Credential",
+                                                    "value": {
+                                                      "constructor": "ScriptCredential",
+                                                      "fields": [
+                                                        {
+                                                          "name": "hash",
+                                                          "type": "v3.ScriptHash",
+                                                          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "addressStakingCredential",
+                                                    "type": "Option v3.StakingCredential",
+                                                    "value": {
+                                                      "constructor": "none",
+                                                      "fields": []
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutValue",
+                                              "type": "v3.Value",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "name": "[0]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": ""
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": ""
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "5000000"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "[1]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": "4f7261636c654e4654"
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "1"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutDatum",
+                                              "type": "v3.OutputDatum",
+                                              "value": {
+                                                "constructor": "OutputDatum",
+                                                "fields": [
+                                                  {
+                                                    "name": "datum",
+                                                    "type": "Data",
+                                                    "value": {
+                                                      "constructor": 0,
+                                                      "fields": [
+                                                        {
+                                                          "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                        },
+                                                        {
+                                                          "int": "7"
+                                                        },
+                                                        {
+                                                          "int": "1735689600000"
+                                                        },
+                                                        {
+                                                          "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutReferenceScript",
+                                              "type": "Option v3.ScriptHash",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoReferenceInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoOutputs",
+                            "type": "List v3.TxOut",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "ScriptCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.ScriptHash",
+                                                    "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "4820000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "[1]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": "4f7261636c654e4654"
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "OutputDatum",
+                                          "fields": [
+                                            {
+                                              "name": "datum",
+                                              "type": "Data",
+                                              "value": {
+                                                "constructor": 0,
+                                                "fields": [
+                                                  {
+                                                    "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  },
+                                                  {
+                                                    "int": "-3"
+                                                  },
+                                                  {
+                                                    "int": "1735689600000"
+                                                  },
+                                                  {
+                                                    "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "[1]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "PubKeyCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.PubKeyHash",
+                                                    "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "2000000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "NoOutputDatum",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoFee",
+                            "type": "v3.Lovelace",
+                            "value": "180000"
+                          },
+                          {
+                            "name": "txInfoMint",
+                            "type": "v3.Value",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "CurrencySymbol × Map TokenName Int",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "CurrencySymbol",
+                                        "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Map TokenName Int",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "TokenName × Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "TokenName",
+                                                    "value": "4f7261636c654e4654"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Int",
+                                                    "value": "1"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoTxCerts",
+                            "type": "List v3.TxCert",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoWdrl",
+                            "type": "Map v3.Credential v3.Lovelace",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoValidRange",
+                            "type": "v3.POSIXTimeRange",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "ivFrom",
+                                  "type": "v3.LowerBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "Finite",
+                                          "fields": [
+                                            {
+                                              "name": "time",
+                                              "type": "v3.POSIXTime",
+                                              "value": "1735689600000"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "ivTo",
+                                  "type": "v3.UpperBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "PosInf",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoSignatories",
+                            "type": "List v3.PubKeyHash",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.PubKeyHash",
+                                  "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoRedeemers",
+                            "type": "Map v3.ScriptPurpose v3.Redeemer",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.ScriptPurpose × v3.Redeemer",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "v3.ScriptPurpose",
+                                        "value": {
+                                          "constructor": "Spending",
+                                          "fields": [
+                                            {
+                                              "name": "txOutRef",
+                                              "type": "v3.TxOutRef",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "txOutRefId",
+                                                    "type": "v3.TxId",
+                                                    "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b72"
+                                                  },
+                                                  {
+                                                    "name": "txOutRefIdx",
+                                                    "type": "Int",
+                                                    "value": "0"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Data",
+                                        "value": {
+                                          "constructor": 1,
+                                          "fields": [
+                                            {
+                                              "int": "10"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoData",
+                            "type": "Map v3.DatumHash v3.Datum",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoId",
+                            "type": "v3.TxId",
+                            "value": "c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b79b1f6c2e4a7d3b8f0e5c1a9d7b3f6e22"
+                          },
+                          {
+                            "name": "txInfoVotes",
+                            "type": "Map v3.Voter (Map v3.GovernanceActionId v3.Vote)",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoProposalProcedures",
+                            "type": "List v3.ProposalProcedure",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoCurrentTreasuryAmount",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTreasuryDonation",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextRedeemer",
+                      "type": "Data",
+                      "value": {
+                        "constructor": 1,
+                        "fields": [
+                          {
+                            "int": "10"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextScriptInfo",
+                      "type": "v3.ScriptInfo",
+                      "value": {
+                        "constructor": "SpendingScript",
+                        "fields": [
+                          {
+                            "name": "txOutRef",
+                            "type": "v3.TxOutRef",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "txOutRefId",
+                                  "type": "v3.TxId",
+                                  "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b72"
+                                },
+                                {
+                                  "name": "txOutRefIdx",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "datum",
+                            "type": "Option Data",
+                            "value": {
+                              "constructor": "some",
+                              "fields": [
+                                {
+                                  "name": "val",
+                                  "type": "Data",
+                                  "value": {
+                                    "constructor": 0,
+                                    "fields": [
+                                      {
+                                        "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                      },
+                                      {
+                                        "int": "7"
+                                      },
+                                      {
+                                        "int": "1735689600000"
+                                      },
+                                      {
+                                        "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "datum",
+                "type": "Data",
+                "value": {
+                  "constructor": 0,
+                  "fields": [
+                    {
+                      "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                    },
+                    {
+                      "int": "-3"
+                    },
+                    {
+                      "int": "1735689600000"
+                    },
+                    {
+                      "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "redeemer",
+                "type": "Data",
+                "value": {
+                  "constructor": 1,
+                  "fields": [
+                    {
+                      "int": "10"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "fee",
+                "type": "Int",
+                "value": "180000",
+                "discarded": false
+              },
+              {
+                "name": "balance",
+                "type": "Int",
+                "value": "-3",
+                "discarded": false
+              },
+              {
+                "name": "ownerHash",
+                "type": "ByteString",
+                "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855",
+                "discarded": false
+              },
+              {
+                "name": "isSignedByOwner",
+                "type": "Bool",
+                "value": true,
+                "discarded": false
+              },
+              {
+                "name": "policyId",
+                "type": "ByteString",
+                "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3",
+                "discarded": false
+              },
+              {
+                "name": "validityStart",
+                "type": "Int",
+                "value": "1735689600000",
+                "discarded": false
+              },
+              {
+                "name": "invariantHolds",
+                "type": "Bool",
+                "value": true,
+                "discarded": false
+              },
+              {
+                "name": "failureMessage",
+                "type": "String",
+                "value": "validator rejected: balance below zero",
+                "discarded": false
+              }
+            ]
+          },
+          {
+            "stepNumber": 3,
+            "variables": [
+              {
+                "name": "scriptContext",
+                "type": "v3.ScriptContext",
+                "value": {
+                  "fields": [
+                    {
+                      "name": "scriptContextTxInfo",
+                      "type": "v3.TxInfo",
+                      "value": {
+                        "fields": [
+                          {
+                            "name": "txInfoInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxInInfo",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txInInfoOutRef",
+                                        "type": "v3.TxOutRef",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutRefId",
+                                              "type": "v3.TxId",
+                                              "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b73"
+                                            },
+                                            {
+                                              "name": "txOutRefIdx",
+                                              "type": "Int",
+                                              "value": "0"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txInInfoResolved",
+                                        "type": "v3.TxOut",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "txOutAddress",
+                                              "type": "v3.Address",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "addressCredential",
+                                                    "type": "v3.Credential",
+                                                    "value": {
+                                                      "constructor": "ScriptCredential",
+                                                      "fields": [
+                                                        {
+                                                          "name": "hash",
+                                                          "type": "v3.ScriptHash",
+                                                          "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "addressStakingCredential",
+                                                    "type": "Option v3.StakingCredential",
+                                                    "value": {
+                                                      "constructor": "none",
+                                                      "fields": []
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutValue",
+                                              "type": "v3.Value",
+                                              "value": {
+                                                "items": [
+                                                  {
+                                                    "name": "[0]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": ""
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": ""
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "5000000"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  },
+                                                  {
+                                                    "name": "[1]",
+                                                    "type": "CurrencySymbol × Map TokenName Int",
+                                                    "value": {
+                                                      "fields": [
+                                                        {
+                                                          "name": "key",
+                                                          "type": "CurrencySymbol",
+                                                          "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        },
+                                                        {
+                                                          "name": "value",
+                                                          "type": "Map TokenName Int",
+                                                          "value": {
+                                                            "items": [
+                                                              {
+                                                                "name": "[0]",
+                                                                "type": "TokenName × Int",
+                                                                "value": {
+                                                                  "fields": [
+                                                                    {
+                                                                      "name": "key",
+                                                                      "type": "TokenName",
+                                                                      "value": "4f7261636c654e4654"
+                                                                    },
+                                                                    {
+                                                                      "name": "value",
+                                                                      "type": "Int",
+                                                                      "value": "1"
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutDatum",
+                                              "type": "v3.OutputDatum",
+                                              "value": {
+                                                "constructor": "OutputDatum",
+                                                "fields": [
+                                                  {
+                                                    "name": "datum",
+                                                    "type": "Data",
+                                                    "value": {
+                                                      "constructor": 0,
+                                                      "fields": [
+                                                        {
+                                                          "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                        },
+                                                        {
+                                                          "int": "-3"
+                                                        },
+                                                        {
+                                                          "int": "1735689600000"
+                                                        },
+                                                        {
+                                                          "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "txOutReferenceScript",
+                                              "type": "Option v3.ScriptHash",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoReferenceInputs",
+                            "type": "List v3.TxInInfo",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoOutputs",
+                            "type": "List v3.TxOut",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "ScriptCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.ScriptHash",
+                                                    "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "4786000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "[1]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": "4f7261636c654e4654"
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "1"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "OutputDatum",
+                                          "fields": [
+                                            {
+                                              "name": "datum",
+                                              "type": "Data",
+                                              "value": {
+                                                "constructor": 0,
+                                                "fields": [
+                                                  {
+                                                    "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  },
+                                                  {
+                                                    "int": "-42"
+                                                  },
+                                                  {
+                                                    "int": "1735689600000"
+                                                  },
+                                                  {
+                                                    "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "[1]",
+                                  "type": "v3.TxOut",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "txOutAddress",
+                                        "type": "v3.Address",
+                                        "value": {
+                                          "fields": [
+                                            {
+                                              "name": "addressCredential",
+                                              "type": "v3.Credential",
+                                              "value": {
+                                                "constructor": "PubKeyCredential",
+                                                "fields": [
+                                                  {
+                                                    "name": "hash",
+                                                    "type": "v3.PubKeyHash",
+                                                    "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            {
+                                              "name": "addressStakingCredential",
+                                              "type": "Option v3.StakingCredential",
+                                              "value": {
+                                                "constructor": "none",
+                                                "fields": []
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutValue",
+                                        "type": "v3.Value",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "CurrencySymbol × Map TokenName Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "CurrencySymbol",
+                                                    "value": ""
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Map TokenName Int",
+                                                    "value": {
+                                                      "items": [
+                                                        {
+                                                          "name": "[0]",
+                                                          "type": "TokenName × Int",
+                                                          "value": {
+                                                            "fields": [
+                                                              {
+                                                                "name": "key",
+                                                                "type": "TokenName",
+                                                                "value": ""
+                                                              },
+                                                              {
+                                                                "name": "value",
+                                                                "type": "Int",
+                                                                "value": "2000000"
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      ]
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutDatum",
+                                        "type": "v3.OutputDatum",
+                                        "value": {
+                                          "constructor": "NoOutputDatum",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "txOutReferenceScript",
+                                        "type": "Option v3.ScriptHash",
+                                        "value": {
+                                          "constructor": "none",
+                                          "fields": []
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoFee",
+                            "type": "v3.Lovelace",
+                            "value": "214000"
+                          },
+                          {
+                            "name": "txInfoMint",
+                            "type": "v3.Value",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "CurrencySymbol × Map TokenName Int",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "CurrencySymbol",
+                                        "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Map TokenName Int",
+                                        "value": {
+                                          "items": [
+                                            {
+                                              "name": "[0]",
+                                              "type": "TokenName × Int",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "key",
+                                                    "type": "TokenName",
+                                                    "value": "4f7261636c654e4654"
+                                                  },
+                                                  {
+                                                    "name": "value",
+                                                    "type": "Int",
+                                                    "value": "1"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoTxCerts",
+                            "type": "List v3.TxCert",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoWdrl",
+                            "type": "Map v3.Credential v3.Lovelace",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoValidRange",
+                            "type": "v3.POSIXTimeRange",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "ivFrom",
+                                  "type": "v3.LowerBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "Finite",
+                                          "fields": [
+                                            {
+                                              "name": "time",
+                                              "type": "v3.POSIXTime",
+                                              "value": "1735689600000"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                },
+                                {
+                                  "name": "ivTo",
+                                  "type": "v3.UpperBound v3.POSIXTime",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "bound",
+                                        "type": "v3.Extended v3.POSIXTime",
+                                        "value": {
+                                          "constructor": "PosInf",
+                                          "fields": []
+                                        }
+                                      },
+                                      {
+                                        "name": "closed",
+                                        "type": "Bool",
+                                        "value": true
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoSignatories",
+                            "type": "List v3.PubKeyHash",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.PubKeyHash",
+                                  "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoRedeemers",
+                            "type": "Map v3.ScriptPurpose v3.Redeemer",
+                            "value": {
+                              "items": [
+                                {
+                                  "name": "[0]",
+                                  "type": "v3.ScriptPurpose × v3.Redeemer",
+                                  "value": {
+                                    "fields": [
+                                      {
+                                        "name": "key",
+                                        "type": "v3.ScriptPurpose",
+                                        "value": {
+                                          "constructor": "Spending",
+                                          "fields": [
+                                            {
+                                              "name": "txOutRef",
+                                              "type": "v3.TxOutRef",
+                                              "value": {
+                                                "fields": [
+                                                  {
+                                                    "name": "txOutRefId",
+                                                    "type": "v3.TxId",
+                                                    "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b73"
+                                                  },
+                                                  {
+                                                    "name": "txOutRefIdx",
+                                                    "type": "Int",
+                                                    "value": "0"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      {
+                                        "name": "value",
+                                        "type": "Data",
+                                        "value": {
+                                          "constructor": 1,
+                                          "fields": [
+                                            {
+                                              "int": "39"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "txInfoData",
+                            "type": "Map v3.DatumHash v3.Datum",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoId",
+                            "type": "v3.TxId",
+                            "value": "c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b79b1f6c2e4a7d3b8f0e5c1a9d7b3f6e23"
+                          },
+                          {
+                            "name": "txInfoVotes",
+                            "type": "Map v3.Voter (Map v3.GovernanceActionId v3.Vote)",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoProposalProcedures",
+                            "type": "List v3.ProposalProcedure",
+                            "value": {
+                              "items": []
+                            }
+                          },
+                          {
+                            "name": "txInfoCurrentTreasuryAmount",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          },
+                          {
+                            "name": "txInfoTreasuryDonation",
+                            "type": "Option v3.Lovelace",
+                            "value": {
+                              "constructor": "none",
+                              "fields": []
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextRedeemer",
+                      "type": "Data",
+                      "value": {
+                        "constructor": 1,
+                        "fields": [
+                          {
+                            "int": "39"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "name": "scriptContextScriptInfo",
+                      "type": "v3.ScriptInfo",
+                      "value": {
+                        "constructor": "SpendingScript",
+                        "fields": [
+                          {
+                            "name": "txOutRef",
+                            "type": "v3.TxOutRef",
+                            "value": {
+                              "fields": [
+                                {
+                                  "name": "txOutRefId",
+                                  "type": "v3.TxId",
+                                  "value": "9b1f6c2e4a7d3b8f0e5c1a9d7b3f6e2c4a8d0b5f1e7c3a9d6b2f8e4c0a1d5b73"
+                                },
+                                {
+                                  "name": "txOutRefIdx",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ]
+                            }
+                          },
+                          {
+                            "name": "datum",
+                            "type": "Option Data",
+                            "value": {
+                              "constructor": "some",
+                              "fields": [
+                                {
+                                  "name": "val",
+                                  "type": "Data",
+                                  "value": {
+                                    "constructor": 0,
+                                    "fields": [
+                                      {
+                                        "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                                      },
+                                      {
+                                        "int": "-3"
+                                      },
+                                      {
+                                        "int": "1735689600000"
+                                      },
+                                      {
+                                        "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "datum",
+                "type": "Data",
+                "value": {
+                  "constructor": 0,
+                  "fields": [
+                    {
+                      "bytes": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855"
+                    },
+                    {
+                      "int": "-42"
+                    },
+                    {
+                      "int": "1735689600000"
+                    },
+                    {
+                      "bytes": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "redeemer",
+                "type": "Data",
+                "value": {
+                  "constructor": 1,
+                  "fields": [
+                    {
+                      "int": "39"
+                    }
+                  ]
+                },
+                "discarded": false
+              },
+              {
+                "name": "fee",
+                "type": "Int",
+                "value": "214000",
+                "discarded": false
+              },
+              {
+                "name": "balance",
+                "type": "Int",
+                "value": "-42",
+                "discarded": false
+              },
+              {
+                "name": "ownerHash",
+                "type": "ByteString",
+                "value": "7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855",
+                "discarded": false
+              },
+              {
+                "name": "isSignedByOwner",
+                "type": "Bool",
+                "value": true,
+                "discarded": false
+              },
+              {
+                "name": "policyId",
+                "type": "ByteString",
+                "value": "7e2f1c9ab04d3e8f6a1b5c7d9e0f2a4b6c8d0e1f3a5b7c9dd5e6f8a3",
+                "discarded": false
+              },
+              {
+                "name": "validityStart",
+                "type": "Int",
+                "value": "1735689600000",
+                "discarded": false
+              },
+              {
+                "name": "invariantHolds",
+                "type": "Bool",
+                "value": false,
+                "discarded": false
+              },
+              {
+                "name": "failureMessage",
+                "type": "String",
+                "value": "invariant violated: balance must stay non-negative",
+                "discarded": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
