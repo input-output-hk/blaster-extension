@@ -35,6 +35,8 @@ export default class TestStore {
   public readonly onGeneratorStateUpdate = this.generatorStateEmitter.event;
   private generationEmitter = new vscode.EventEmitter<Array<string>>();
   public readonly onGenerationComplete = this.generationEmitter.event;
+  private discoveryEmitter = new vscode.EventEmitter<TestTree>();
+  public readonly onDiscovery = this.discoveryEmitter.event;
 
   private isTestTreeFetched: boolean = false;
   private testTreeOpenState: Record<string, boolean> = {};
@@ -64,7 +66,7 @@ export default class TestStore {
         if (error) this.testEventError ??= error;
       });
     });
-    context.extension.subscriptions.push(this.actionStateEmitter, this.generatorStateEmitter, this.generationEmitter, { dispose: () => this.stopAll() });
+    context.extension.subscriptions.push(this.actionStateEmitter, this.generatorStateEmitter, this.generationEmitter, this.discoveryEmitter, { dispose: () => this.stopAll() });
   }
 
   public getActionState(): TestTreeActionState {
@@ -207,6 +209,7 @@ export default class TestStore {
         this.discoveryFileErrors = fileErrors;
         this.isTestTreeFetched = true;
         this.run = undefined;
+        this.discoveryEmitter.fire(storedTestTree);
         this.generators.generate(this.updateHaskellDetails.bind(this), regenerateAll);
         return this.applyFileErrors(storedTestTree);
       } catch (error) {

@@ -30,7 +30,7 @@ describe('TreeView', () => {
   test('right-clicking a test opens its menu, which runs it', () => {
     const { container, onRunTest } = renderTree(makeTree().tree);
     fireEvent.contextMenu(getRow(container, 'c'));
-    expect(screen.getByRole('menuitem', { name: 'View Results' })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('menuitem', { name: 'View Details' })).toHaveProperty('disabled', true);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Run Proof' }));
     expect(onRunTest).toHaveBeenCalledWith([{ workspaceId: 'workspace', tests: [{ uri: 'Main.lean', ids: ['5:1'] }] }]);
   });

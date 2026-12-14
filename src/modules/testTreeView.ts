@@ -188,7 +188,7 @@ export default class TestTreeView {
     void this.webview?.postMessage({ type: 'test-tree-dependency-error' } satisfies ExtensionToWebviewMessage);
   }
 
-  private runTests(payload: TestRunPayload): void {
+  public runTests(payload: TestRunPayload): void {
     this.context.testStore.runTests(payload.testRuns).catch(error => this.reportError(error));
   }
 
@@ -303,7 +303,7 @@ export default class TestTreeView {
     void this.webview?.postMessage({ type: 'test-tree-error' } satisfies ExtensionToWebviewMessage);
   }
 
-  private openTestResult(payload: OpenResultPayload): void {
+  public openTestResult(payload: OpenResultPayload): void {
     this.showResult(payload).catch(error => this.reportError(error));
   }
 

@@ -7,6 +7,8 @@ type Test = {
   name: string;
   group: Array<string>;
   location: TestLocation;
+  // Where a Lean property's declaration begins (`location` is its Blaster call)
+  definition?: TestRangePosition;
   status: RunStatus;
   isWaiting: boolean;
   isRunning: boolean;
