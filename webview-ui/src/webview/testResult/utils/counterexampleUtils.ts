@@ -7,6 +7,8 @@ export type CounterexampleRow = {
   isExpandable: boolean;
   isExpanded: boolean;
   isByteString: boolean;
+  // Set on search results: the parents, nearest first ("Root" for a top-level variable)
+  path?: string;
 };
 
 // One variable or field across all steps. A value is undefined when the step does not use it

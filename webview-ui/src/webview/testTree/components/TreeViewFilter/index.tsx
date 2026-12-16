@@ -1,9 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import FilterMenu from './FilterMenu';
-import TagDropdown from './TagDropdown';
+import TagDropdown from '../../../../components/TagDropdown';
 import { parseFilterText } from '../../utils/treeUtils';
 import { getTagQuery, getTagSuggestions, hasMenuTag, insertTag, toggleTag, type FilterTag } from '../../utils/filterTags';
+
+import type { DropdownTag } from '../../../../components/TagDropdown';
+
+/** Shows a filter tag in the dropdown as `@name`. */
+const toDropdownTag = (tag: FilterTag): DropdownTag => ({ key: tag.name, label: `@${tag.name}`, description: tag.description });
 
 interface Props {
   filter: TestTreeFilter;
@@ -97,6 +102,11 @@ const TreeViewFilter: React.FC<Props> = ({ filter, placeholder = 'Filter (e.g. t
     onChangeFilter({ ...filter, text: result.text });
   };
 
+  /** Inserts the tag of the picked dropdown row. */
+  const handlePickTagAt = (index: number) => {
+    handlePickTag(tagSuggestions[index]);
+  };
+
   /** Moves the tag list highlight to the given row. */
   const handleHighlightTag = (index: number) => {
     setHighlightedIndex(index);
@@ -145,9 +155,10 @@ const TreeViewFilter: React.FC<Props> = ({ filter, placeholder = 'Filter (e.g. t
       />
       {isTagListOpen && (
         <TagDropdown
-          tags={tagSuggestions}
+          tags={tagSuggestions.map(toDropdownTag)}
           highlightedIndex={activeIndex}
-          onPick={handlePickTag}
+          className="left-2 right-2"
+          onPick={handlePickTagAt}
           onHighlight={handleHighlightTag}
         />
       )}
