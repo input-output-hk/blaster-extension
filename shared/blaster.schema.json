@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SC-FVT Extension JSON Schema",
+  "description": "Defines individual JSONL events emitted by the SC-FVT CLI for property discovery and verification, and reusable payload data structures. Process failures are reported by exit code and stderr, not JSON events.",
+  "$defs": {
+    "common": {
+      "$defs": {
+        "error": {
+          "$comment": "Application-level partial failure for a file or property. Process failures are detected using the CLI exit code and stderr.",
+          "type": "object",
+          "required": ["type", "message"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "$comment": "TODO: Agree on domain-specific partial error categories; process-level errors are not event types."
+            },
+            "message": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "event": {
+          "$comment": "Property discovery events ( discoveryStarted, fileParseStarted, propertyDiscovered, fileParseFailed ) are emitted only when discovering properties defined in Lean files. Properties defined in Cardano smart contract languages are discovered separately by parsing source files and validating them against the compiled assurance.json specification, without using CLI discovery events.",
+          "type": "object",
+          "description": "One JSONL event emitted by the CLI. The type determines the required payload structure.",
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "type": "string",
+              "$comment": "The discoveryStarted, fileParseStarted, propertyDiscovered, and fileParseFailed events are only emitted for Lean file property discovery.",
+              "enum": [
+                "discoveryStarted",
+                "fileParseStarted",
+                "propertyDiscovered",
+                "fileParseFailed",
+                "verificationStarted",
+                "propertyVerificationCompleted",
+                "propertyVerificationFailed"
+              ]
+            },
+            "payload": {"description": "Event-specific data, present only for events that define a payload."}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"type": {"const": "discoveryStarted"}}, "required": ["type"]},
+              "then": {"not": {"required": ["payload"]}}
+            },
+            {
+              "if": {"properties": {"type": {"const": "fileParseStarted"}}, "required": ["type"]},
+              "then": {
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "required": ["path"],
+                    "properties": {"path": {"$ref": "#/$defs/path"}},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            {
+              "if": {"properties": {"type": {"const": "propertyDiscovered"}}, "required": ["type"]},
+              "then": {"required": ["payload"], "properties": {"payload": {"$ref": "#/$defs/discoveredProperty"}}}
+            },
+            {
+              "if": {"properties": {"type": {"const": "fileParseFailed"}}, "required": ["type"]},
+              "then": {
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "required": ["path", "error"],
+                    "properties": {
+                      "path": {"$ref": "#/$defs/path"},
+                      "error": {"$ref": "#/$defs/common/$defs/error"}
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            {
+              "if": {"properties": {"type": {"const": "verificationStarted"}}, "required": ["type"]},
+              "then": {
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "required": ["environment"],
+                    "properties": {"environment": {"$ref": "#/$defs/environmentVariables"}},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            },
+            {
+              "if": {"properties": {"type": {"const": "propertyVerificationCompleted"}}, "required": ["type"]},
+              "then": {"required": ["payload"], "properties": {"payload": {"$ref": "#/$defs/verificationResult"}}}
+            },
+            {
+              "if": {"properties": {"type": {"const": "propertyVerificationFailed"}}, "required": ["type"]},
+              "then": {
+                "required": ["payload"],
+                "properties": {
+                  "payload": {
+                    "type": "object",
+                    "required": ["propertyId", "error"],
+                    "properties": {
+                      "propertyId": {"$ref": "#/$defs/propertyId"}, 
+                      "error": {"$ref": "#/$defs/common/$defs/error"}},
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the file containing the property."
+    },
+    "discoveredProperty": {
+      "type": "object",
+      "description": "A property found in a source file.",
+      "required": ["propertyId", "propertyName", "location"],
+      "properties": {
+        "propertyId": {"$ref": "#/$defs/propertyId"},
+        "propertyName": {"type": "string", "minLength": 1},
+        "location": {
+          "type": "object",
+          "description": "Source file location of the property, if available.",
+          "required": ["path"],
+          "properties": {
+            "path": {"$ref": "#/$defs/path"},
+            "range": {"$ref": "#/$defs/discoveredProperty/$defs/locationRange"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "$defs": {
+        "locationRange": {
+          "type": "object",
+          "description": "Range of positions within a source file.",
+          "required": ["start", "end"],
+          "properties": {
+            "start": {"$ref": "#/$defs/discoveredProperty/$defs/position"},
+            "end": {"$ref": "#/$defs/discoveredProperty/$defs/position"}
+          },
+          "additionalProperties": false
+        },
+        "position": {
+          "type": "object",
+          "description": "Position within a source file. Source positions use zero-based line and character indexes, consistent with VS Code's Position type.",
+          "required": ["line", "character"],
+          "properties": {
+            "line": {"type": "integer", "minimum": 0, "description": "Line index in the source file."},
+            "character": {"type": "integer", "minimum": 0, "description": "Character offset within the line."}
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "environmentVariables": {
+      "$comment": "TODO: Need to confirm exact field names, types, and requiredness for the environment section. This is lower priority than the other schema sections, so it can be deferred until the other sections are more stable.",
+      "type": "object",
+      "description": "Tool versions: solver(s), Lean, Plutus Core Blaster and Cardano Ledger API Blaster.",
+      "properties": {
+        "z3Version": {"type": "string"},
+        "leanVersion": {"type": "string"},
+        "plutusCoreBlasterVersion": {"type": "string"},
+        "cardanoLedgerApiBlasterVersion": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "propertyId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Deterministic identifier generated by hashing the property's body. The same property body must produce the same ID in both property discovery and verification results."
+    },
+    "verificationResult": {
+      "type": "object",
+      "required": ["propertyId", "propertyName", "runInfo", "result"],
+      "properties": {
+        "propertyId": {"$ref": "#/$defs/propertyId"},
+        "propertyName": {"type": "string", "minLength": 1},
+        "result": {"$ref": "#/$defs/verificationResult/$defs/result"},
+        "runInfo": {
+          "$comment": "TODO: Need to confirm exact field names, types, and requiredness for the runInfo section. This is lower priority than the other schema sections, so it can be deferred until the other sections are more stable.",
+          "type": "object",
+          "description": "Verification run info that only relates to properties.",
+          "properties": {
+            "bmcDepth": {"type": "integer", "minimum": 0},
+            "kInductionDepth": {"type": "integer", "minimum": 0},
+            "numberOfVariables": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false,
+      "$defs": {
+        "result": {
+          "type": "object",
+          "required": ["status", "durationMs"],
+          "properties": {
+            "status": {"type": "string", "enum": ["valid", "falsified", "undetermined"]},
+            "durationMs": {"type": "number", "minimum": 0},
+            "counterexampleTrace": {"$ref": "#/$defs/verificationResult/$defs/counterexampleTrace"},
+            "details": { "description": "Reason for undetermined result", "type": "string" }
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"status": {"const": "falsified"}}, "required": ["status"]},
+              "then": {"required": ["counterexampleTrace"]},
+              "else": {"not": {"required": ["counterexampleTrace"]}}
+            },
+            {
+              "if": {"properties": {"status": {"const": "undetermined"}}, "required": ["status"]},
+              "then": {"required": ["details"]},
+              "else": {"not": {"required": ["details"]}}
+            }
+          ],
+          "additionalProperties": false
+        },
+        "counterexampleTrace": {
+          "description": "An ordered sequence of verification steps representing a counterexample. The presence of a ScriptContext variable in the trace can be used to determine whether a transaction graph can be generated.",
+          "type": "object",
+          "required": ["steps"],
+          "properties": {
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/verificationResult/$defs/verificationStep"}
+            }
+          },
+          "additionalProperties": false
+        },
+        "verificationStep": {
+          "type": "object",
+          "required": ["stepNumber", "variables"],
+          "properties": {
+            "stepNumber": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The zero-based index of the step within the counterexample trace. Step numbers must start at 0 and increment sequentially by 1, reflecting the order of verification."
+            },
+            "variables": {"type": "array", "items": {"$ref": "#/$defs/verificationResult/$defs/variable"}}
+          },
+          "additionalProperties": false
+        },
+        "variable": {
+          "type": "object",
+          "required": ["name", "type", "value", "discarded"],
+          "properties": {
+            "name": {"type": "string"},
+            "type": {
+              "type": "string", 
+              "description": "The variable's value Lean type. For ScriptContext variables, the type must identify the Cardano ledger version (supported versions: v1.ScriptContext, v2.ScriptContext, v3.ScriptContext, v4.ScriptContext), enabling the frontend to identify the appropriate structure for display and future Haskell decoding. Generic Plutus Data values use the type 'Data'."
+            },
+            "value": {},
+            "discarded": {"type": "boolean", "description": "The variable was not used to reach a counterexample."}
+          },
+          "additionalProperties": false
+        },
+        "leanValue": {
+          "description": "A variable's value serialized into JSON by the backend. In V1, all values are returned in their Lean representation, including primitives, collections, custom structures, and version-specific Cardano ScriptContext structures. Developer-defined datum and redeemer values remain represented as generic Plutus Data when their original types cannot be reconstructed. Future versions may support frontend decoding of supported Cardano smart contract values into their original Haskell representations.",
+          "$comment": "TODO: Confirm the JSON serialization conventions for Int, Nat, and ByteString. Other Lean types remain unconstrained to support backend-provided representations. Future enhancement: Define frontend decoding requirements for supported Cardano smart contract values."
+        } 
+      }
+    }
+  },
+  "$ref": "#/$defs/common/$defs/event"
+}
