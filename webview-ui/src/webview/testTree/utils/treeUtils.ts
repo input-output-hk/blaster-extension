@@ -21,6 +21,13 @@ export const getGroupTests = (group: TestTreeGroupNode): Array<Test> => {
   return tests;
 };
 
+/** Shows the full property ID, title and generated scope when hovering over a property. */
+export const getPropertyTooltip = (test: Test): string | undefined => {
+  if (!test.haskell) return undefined;
+  const { title, scope } = test.haskell;
+  return [test.name, title, scope && `Scope: ${scope}`].filter(Boolean).join('\n');
+};
+
 export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
   const tests: Array<Test> = getGroupTests(node);
   const selections = new Map<string, Array<string>>();
@@ -40,7 +47,7 @@ export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
     : tests.reduce((sum, test) => sum + (test.time ?? 0), 0);
 
   return {
-    tests: Array.from(selections, ([uri, ids]) => ({ uri, ids })),
+    tests: node.type === 'generator' ? [{ uri: node.name }] : Array.from(selections, ([uri, ids]) => ({ uri, ids })),
     isRunnable: tests.length > 0 && !isWaiting && !isRunning,
     isWaiting,
     isRunning,
@@ -48,6 +55,29 @@ export const getGroupInfo = (node: TestTreeGroupNode): TestGroupInfo => {
     time
   };
 };
+
+const STATUS_RANK: Record<RunStatus, number> = {
+  invalid: 0,
+  error: 1,
+  undetermined: 2,
+  valid: 3,
+  empty: 4,
+};
+
+/** Orders tests by their start position in the file: line, then column. */
+const compareTestsByLocation = (a: Test, b: Test): number => {
+  const start = a.location.range.start;
+  const otherStart = b.location.range.start;
+  return start.line - otherStart.line || start.character - otherStart.character;
+};
+
+/** Orders tests by status (falsified, error, undetermined, valid, not run), then by location. */
+const compareTestsByStatus = (a: Test, b: Test): number =>
+  STATUS_RANK[a.status] - STATUS_RANK[b.status] || compareTestsByLocation(a, b);
+
+/** Returns a sorted copy of a file's tests. The input array is not changed. */
+export const sortTests = (tests: Array<Test>, sortBy: SortBy): Array<Test> =>
+  [...tests].sort(sortBy === 'status' ? compareTestsByStatus : compareTestsByLocation);
 
 type FilterKeywords = {
   positiveKeywords: Array<string>;

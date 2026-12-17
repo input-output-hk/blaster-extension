@@ -9,7 +9,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const toggles = [];
 const load = Module._load;
 const extensions = { '.ts': require.extensions['.ts'], '.tsx': require.extensions['.tsx'] };
-let TreeViewWorkspace, updateOpenTestTreeNode;
+let TreeViewWorkspace, updateOpenTestTreeNode, getVisibleItems;
 try {
   Module._load = function (id, ...args) {
     if (id === '@vscode-elements/react-elements') return { VscodeTreeItem: 'vscode-tree-item' };
@@ -29,6 +29,7 @@ try {
   }
   TreeViewWorkspace = require('../webview-ui/src/webview/testTree/components/TreeView/TreeViewWorkspace.tsx').default;
   ({ updateOpenTestTreeNode } = require('../webview-ui/src/webview/testTree/utils/treeUpdateUtils.ts'));
+  ({ getVisibleItems } = require('../webview-ui/src/webview/testTree/utils/treeUtils.ts'));
 } finally {
   Module._load = load;
   for (const [extension, handler] of Object.entries(extensions)) {
@@ -60,7 +61,8 @@ for (const hasTests of [false, true]) {
     const updates = [];
     toggles.length = 0;
     renderToStaticMarkup(React.createElement(TreeViewWorkspace, {
-      workspace, onRunTest() {}, onFetchTestTree() {}, onOpenTestResult() {},
+      workspace, visible: getVisibleItems(tree, {}, { openFiles: new Set() }),
+      onRunTest() {}, onFetchTestTree() {}, onOpenTestResult() {}, onContextMenu() {},
       onUpdateOpenTestTreeNode(isOpen, workspaceId, path) {
         updates.push({ isOpen, workspaceId, path });
         tree = updateOpenTestTreeNode(tree, isOpen, workspaceId, path);
@@ -82,3 +84,21 @@ for (const hasTests of [false, true]) {
     assert.equal(workspace.nodes.CardanoLedgerApi.isOpen, false);
   });
 }
+
+test('UAL rows expose checker verdicts on their icons and open exported counterexamples', () => {
+  const target = 'pkg:exe:game';
+  for (const [status, verdict, icon] of [
+    ['invalid', 'Falsified', 'codicon-error'], ['valid', 'Verified', 'codicon-pass'],
+    ['valid', 'Witnessed', 'codicon-pass'], ['undetermined', 'Inconclusive', 'codicon-question'],
+  ]) {
+    const property = { id: 'p', name: 'malformed_datum', workspaceId: 'ws', group: [target], status,
+      isRunning: false, isWaiting: false, haskell: { generator: target, propertyId: 'malformed_datum' },
+      cardanoResult: { verdict, report: '/report.json', counterexample: status === 'invalid' ? '/cex.hs' : undefined } };
+    const node = { type: 'generator', name: target, isOpen: true, tests: { p: property } };
+    const workspace = { id: 'ws', path: '/game', isOpen: true, status, nodes: { [target]: node } };
+    const html = renderToStaticMarkup(React.createElement(TreeViewWorkspace, { workspace, visible: new Set([node, property]) }));
+    assert.ok(html.includes(`aria-label="${verdict}"`));
+    assert.ok(html.includes(icon));
+    if (status === 'invalid') assert.ok(html.includes('aria-label="Open Haskell Counterexample"'));
+  }
+});

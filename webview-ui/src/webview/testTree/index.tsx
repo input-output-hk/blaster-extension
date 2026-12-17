@@ -24,12 +24,14 @@ const TestTreeView: React.FC<Props> = ({ vscode }) => {
   const [testTree, setTestTree] = useState<TestTree | null>(null);
   const [editorFiles, setEditorFiles] = useState<EditorFilesPayload>({ openFiles: [] });
   const [actionState, setActionState] = useState<TestTreeActionState>({ isBusy: false });
+  const [sortBy, setSortBy] = useState<SortBy>('location');
 
   useEffect(() => {
     const messageHandler = (event: MessageEvent) => {
       const message = event.data as ExtensionToWebviewMessage;
       if (message.type === 'test-tree') {
-        const hasTests = Object.values(message.payload.testTree.workspaces).length > 0;
+        const hasTests = Object.values(message.payload.testTree.workspaces)
+          .some(workspace => Object.keys(workspace.nodes).length > 0);
         setTestTree(message.payload.testTree);
         setActiveView(hasTests ? 'tree' : 'empty-tree');
       }
@@ -52,6 +54,9 @@ const TestTreeView: React.FC<Props> = ({ vscode }) => {
               return updateTestWorkspace(testTree, message.payload.workspace);
           }
         });
+      }
+      if (message.type === 'test-tree-set-sort') {
+        setSortBy(message.payload.sortBy);
       }
       if (message.type === 'test-tree-action-state') {
         setActionState(message.payload);
@@ -104,13 +109,23 @@ const TestTreeView: React.FC<Props> = ({ vscode }) => {
     } as WebviewToExtensionMessage);
   };
 
+  /** Asks the extension to open a test's source location in the editor. */
+  const onOpenTestLocation = (location: TestLocation): void => {
+    vscode.postMessage({ type: 'test-tree-open-location', payload: location } as WebviewToExtensionMessage);
+  };
+
+  /** Asks the extension to open a file of a Haskell generator's generated bundle. */
+  const onOpenBundleFile = (payload: OpenBundleFilePayload): void => {
+    vscode.postMessage({ type: 'test-tree-open-bundle-file', payload } as WebviewToExtensionMessage);
+  };
+
   const onOpenTestResult = (workspaceId: string, testId: string) => {
     vscode.postMessage({ type: 'test-tree-open-result', payload: { workspaceId, testId } } as WebviewToExtensionMessage);
   };
 
   return (
     <div className="flex h-full flex-col">
-      <HelperText testTree={testTree} actionState={actionState} />
+      {activeView !== 'loading' && <HelperText testTree={testTree} actionState={actionState} />}
       <div className="min-h-0 flex-1">
         {activeView === 'loading' && <LoadingView />}
         {activeView === 'error' &&
@@ -129,10 +144,13 @@ const TestTreeView: React.FC<Props> = ({ vscode }) => {
           <TreeView
             testTree={testTree}
             editorFiles={editorFiles}
+            sortBy={sortBy}
             onRunTest={onRunTest}
             onFetchTestTree={onFetchTestTree}
             onUpdateOpenTestTreeNode={onUpdateOpenTestTreeNode}
             onOpenTestResult={onOpenTestResult}
+            onOpenTestLocation={onOpenTestLocation}
+            onOpenBundleFile={onOpenBundleFile}
           />
         }
       </div>
