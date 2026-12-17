@@ -105,8 +105,8 @@ The fixed 1s timeout applies per solver query, not to the total file runtime.
 For falsified results, `steps` and `graph` contain sample data, not extracted
 counterexample evidence. Rerunning a test clears its previous result first.
 
-The counterexample table displays transaction hashes and data fields, with discarded
-steps hidden by default. The graph uses transaction and UTxO nodes and plain values.
+The counterexample table displays transaction hashes and data fields. It shows every
+variable by default, and a filter hides the discarded or the non-discarded ones. The graph uses transaction and UTxO nodes and plain values.
 Real counterexample extraction is deferred.
 
 ## Output

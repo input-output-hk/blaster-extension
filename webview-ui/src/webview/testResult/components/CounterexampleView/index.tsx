@@ -6,8 +6,10 @@ import TableBody from './TableBody';
 import ScrollableTable from '../../../../components/ScrollableTable';
 import Tooltip from '../../../../components/Tooltip';
 import { getCounterexampleRows, getExpandableRowIds, removeSubtreeIds } from '../../utils/counterexampleUtils';
+import { filterSteps, toggleFilter } from '../../utils/counterexampleFilter';
 import { getSearchValues, isSearchActive, parseSearch, searchRows } from '../../utils/counterexampleSearch';
 
+import type { DiscardedFilter } from '../../utils/counterexampleFilter';
 import type { CounterexampleRow } from '../../utils/counterexampleUtils';
 
 interface Props {
@@ -44,7 +46,8 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [fullValueIds, setFullValueIds] = useState<ReadonlySet<string>>(new Set());
   const [searchText, setSearchText] = useState('');
-  const steps = testResult.steps ?? [];
+  const [filter, setFilter] = useState<DiscardedFilter | null>(null);
+  const steps = filterSteps(testResult.steps ?? [], filter);
   const rows = getCounterexampleRows(steps, expandedIds);
   // Search looks at every row, collapsed ones included
   const allRows = getCounterexampleRows(steps, new Set(getExpandableRowIds(steps)));
@@ -59,19 +62,27 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
   const isTableExpanded = rows.some(isExpandedRow);
 
   /**
-   * Clears the search when another test is shown or the table tab is left, so the search never persists.
+   * Clears the search and the filter when another test is shown or the table tab is left, so they never persist.
    */
-  const clearSearch = (): void => {
+  const resetSearchAndFilter = (): void => {
     setSearchText('');
+    setFilter(null);
   };
 
-  useEffect(clearSearch, [test.workspaceId, test.id, isActive]);
+  useEffect(resetSearchAndFilter, [test.workspaceId, test.id, isActive]);
 
   /**
    * Stores the search text. The table is filtered on the next render.
    */
   const handleChangeSearch = (text: string): void => {
     setSearchText(text);
+  };
+
+  /**
+   * Turns a filter option on or off. Turning one on turns the other one off.
+   */
+  const handleToggleFilter = (option: DiscardedFilter): void => {
+    setFilter(toggleFilter(filter, option));
   };
 
   /**
@@ -109,9 +120,11 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
     <Toolbar
       searchText={searchText}
       searchValues={searchValues}
+      filter={filter}
       isTableExpanded={isTableExpanded}
       disabled={!rows.some(isExpandableRow)}
       onChangeSearch={handleChangeSearch}
+      onToggleFilter={handleToggleFilter}
       onToggleTable={handleToggleTable}
     />
     <div className="flex flex-1 min-h-0 flex-col overflow-x-auto overflow-y-hidden">
