@@ -1,3 +1,7 @@
+import { sortCounterexampleNodes } from './counterexampleSort';
+
+import type { CounterexampleSort } from './counterexampleSort';
+
 export type CounterexampleRow = {
   id: string;
   name: string;
@@ -173,14 +177,17 @@ const getVariables = (step: CounterexampleStep): Array<CounterexampleVariable> =
 
 /**
  * Lists the visible table rows: every variable once, followed by the children of expanded rows.
+ * The sort orders only the variables. Children keep their order below their parent.
  * Row ids are the slash-separated path of names from the variable, e.g. "scriptContext/scriptContextTxInfo".
  */
 export const getCounterexampleRows = (
   steps: Array<CounterexampleStep>,
-  expandedIds: ReadonlySet<string>
+  expandedIds: ReadonlySet<string>,
+  sort: CounterexampleSort = 'trace-order'
 ): Array<CounterexampleRow> => {
   const rows: Array<CounterexampleRow> = [];
-  appendRows(rows, mergeNodes(steps.map(getVariables)), undefined, 0, expandedIds.has.bind(expandedIds));
+  const nodes = sortCounterexampleNodes(mergeNodes(steps.map(getVariables)), sort);
+  appendRows(rows, nodes, undefined, 0, expandedIds.has.bind(expandedIds));
   return rows;
 };
 

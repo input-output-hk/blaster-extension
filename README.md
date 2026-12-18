@@ -106,7 +106,8 @@ For falsified results, `steps` and `graph` contain sample data, not extracted
 counterexample evidence. Rerunning a test clears its previous result first.
 
 The counterexample table displays transaction hashes and data fields. It shows every
-variable by default, and a filter hides the discarded or the non-discarded ones. The graph uses transaction and UTxO nodes and plain values.
+variable by default, and a filter hides the discarded or the non-discarded ones. You can sort the
+variables by trace order, discarded first, variable name, or variable type. The graph uses transaction and UTxO nodes and plain values.
 Real counterexample extraction is deferred.
 
 ## Output
