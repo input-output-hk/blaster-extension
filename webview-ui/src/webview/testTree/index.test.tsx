@@ -33,12 +33,14 @@ describe('TestTreeView', () => {
     expect(postMessage).toHaveBeenLastCalledWith({ type: 'test-tree-open-folder' });
   });
 
-  test('a workspace without tests chooses the tree screen, not the empty screen', () => {
-    renderView();
+  test('a workspace without properties chooses the empty screen, not the tree screen', () => {
+    const { postMessage } = renderView();
     sendTree({ workspaces: { workspace: makeWorkspace([]) } });
-    expect(screen.getByPlaceholderText(/^Filter/)).toBeTruthy();
-    expect(screen.queryByText(/No test suites found/)).toBeNull();
+    expect(screen.getByText('No properties found.')).toBeTruthy();
+    expect(screen.queryByPlaceholderText(/^Filter/)).toBeNull();
     expect(screen.queryByText(/No folders detected/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Folder' }));
+    expect(postMessage).toHaveBeenLastCalledWith({ type: 'test-tree-open-folder' });
   });
 
   test('the tree sends run and result actions with their identifiers', () => {
