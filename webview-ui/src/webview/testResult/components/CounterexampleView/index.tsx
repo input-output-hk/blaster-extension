@@ -8,8 +8,10 @@ import Tooltip from '../../../../components/Tooltip';
 import { getCounterexampleRows, getExpandableRowIds, removeSubtreeIds } from '../../utils/counterexampleUtils';
 import { filterSteps, toggleFilter } from '../../utils/counterexampleFilter';
 import { getSearchValues, isSearchActive, parseSearch, searchRows } from '../../utils/counterexampleSearch';
+import { sortSearchRows } from '../../utils/counterexampleSort';
 
 import type { DiscardedFilter } from '../../utils/counterexampleFilter';
+import type { CounterexampleSort } from '../../utils/counterexampleSort';
 import type { CounterexampleRow } from '../../utils/counterexampleUtils';
 
 interface Props {
@@ -47,12 +49,13 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
   const [fullValueIds, setFullValueIds] = useState<ReadonlySet<string>>(new Set());
   const [searchText, setSearchText] = useState('');
   const [filter, setFilter] = useState<DiscardedFilter | null>(null);
+  const [sort, setSort] = useState<CounterexampleSort>('trace-order');
   const steps = filterSteps(testResult.steps ?? [], filter);
-  const rows = getCounterexampleRows(steps, expandedIds);
+  const rows = getCounterexampleRows(steps, expandedIds, sort);
   // Search looks at every row, collapsed ones included
-  const allRows = getCounterexampleRows(steps, new Set(getExpandableRowIds(steps)));
+  const allRows = getCounterexampleRows(steps, new Set(getExpandableRowIds(steps)), sort);
   const query = parseSearch(searchText);
-  const visibleRows = isSearchActive(query) ? searchRows(allRows, query) : rows;
+  const visibleRows = isSearchActive(query) ? sortSearchRows(searchRows(allRows, query), sort) : rows;
   const searchValues = getSearchValues(allRows);
   const columns = [`${NAME_COLUMN_PX}px`, ...new Array<string>(steps.length).fill('auto')];
   // Step columns share the table width: the table fills the panel, but never so narrow that a step column is under 150px.
@@ -62,14 +65,15 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
   const isTableExpanded = rows.some(isExpandedRow);
 
   /**
-   * Clears the search and the filter when another test is shown or the table tab is left, so they never persist.
+   * Clears the search, the filter and the sort when another test is shown or the table tab is left, so they never persist.
    */
-  const resetSearchAndFilter = (): void => {
+  const resetSearchFilterAndSort = (): void => {
     setSearchText('');
     setFilter(null);
+    setSort('trace-order');
   };
 
-  useEffect(resetSearchAndFilter, [test.workspaceId, test.id, isActive]);
+  useEffect(resetSearchFilterAndSort, [test.workspaceId, test.id, isActive]);
 
   /**
    * Stores the search text. The table is filtered on the next render.
@@ -83,6 +87,13 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
    */
   const handleToggleFilter = (option: DiscardedFilter): void => {
     setFilter(toggleFilter(filter, option));
+  };
+
+  /**
+   * Stores the sort. The table is reordered on the next render.
+   */
+  const handleChangeSort = (nextSort: CounterexampleSort): void => {
+    setSort(nextSort);
   };
 
   /**
@@ -121,10 +132,12 @@ const CounterexampleView: React.FC<Props> = ({ test, testResult, isActive }) => 
       searchText={searchText}
       searchValues={searchValues}
       filter={filter}
+      sort={sort}
       isTableExpanded={isTableExpanded}
       disabled={!rows.some(isExpandableRow)}
       onChangeSearch={handleChangeSearch}
       onToggleFilter={handleToggleFilter}
+      onChangeSort={handleChangeSort}
       onToggleTable={handleToggleTable}
     />
     <div className="flex flex-1 min-h-0 flex-col overflow-x-auto overflow-y-hidden">

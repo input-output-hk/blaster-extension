@@ -138,6 +138,62 @@ describe('getCounterexampleRows', () => {
   });
 });
 
+describe('getCounterexampleRows with a sort', () => {
+  const steps: Array<CounterexampleStep> = [
+    { stepNumber: 0, variables: [
+      { name: 'redeemer', type: 'Data', value: { fields: [
+        { name: 'zebra', type: 'Int', value: '5' },
+        { name: 'alpha', type: 'ByteString', value: 'ab' }
+      ] }, discarded: false },
+      { name: 'policyId', type: 'ByteString', value: 'ab', discarded: true },
+      { name: 'fee', type: 'Int', value: '1', discarded: true }
+    ] },
+    { stepNumber: 1, variables: [
+      { name: 'redeemer', type: 'Data', value: { fields: [
+        { name: 'zebra', type: 'Int', value: '6' },
+        { name: 'alpha', type: 'ByteString', value: 'cd' }
+      ] }, discarded: false },
+      { name: 'policyId', type: 'ByteString', value: 'ab', discarded: true },
+      { name: 'fee', type: 'Int', value: '2', discarded: true },
+      { name: 'balance', type: 'Int', value: '-3', discarded: false }
+    ] },
+    { stepNumber: 2, variables: [
+      { name: 'policyId', type: 'ByteString', value: 'ab', discarded: false }
+    ] }
+  ];
+
+  test('keeps the trace order by default', () => {
+    expect(getCounterexampleRows(steps, new Set()).map(row => row.id)).toEqual(['redeemer', 'policyId', 'fee', 'balance']);
+    expect(getCounterexampleRows(steps, new Set(), 'trace-order').map(row => row.id))
+      .toEqual(['redeemer', 'policyId', 'fee', 'balance']);
+  });
+
+  test('sorts variables that appear in different subsets of steps', () => {
+    expect(getCounterexampleRows(steps, new Set(), 'discarded').map(row => row.id))
+      .toEqual(['fee', 'redeemer', 'policyId', 'balance']);
+    expect(getCounterexampleRows(steps, new Set(), 'name-asc').map(row => row.id))
+      .toEqual(['balance', 'fee', 'policyId', 'redeemer']);
+    expect(getCounterexampleRows(steps, new Set(), 'type-asc').map(row => row.id))
+      .toEqual(['policyId', 'redeemer', 'balance', 'fee']);
+  });
+
+  test('keeps the children of an expanded row in their natural order below the sorted parent', () => {
+    const rows = getCounterexampleRows(steps, new Set(['redeemer']), 'name-asc');
+    expect(rows.map(row => row.id)).toEqual(['balance', 'fee', 'policyId', 'redeemer', 'redeemer/zebra', 'redeemer/alpha']);
+    expect(rows.map(row => row.depth)).toEqual([0, 0, 0, 0, 1, 1]);
+  });
+
+  test('keeps row ids, cells and expansion state', () => {
+    const rows = getCounterexampleRows(steps, new Set(['redeemer']), 'type-asc');
+    const redeemer = rows.find(row => row.id === 'redeemer');
+    expect(redeemer).toEqual({
+      id: 'redeemer', name: 'redeemer', type: 'Data', depth: 0, cells: ['2 fields', '2 fields', '-'],
+      isExpandable: true, isExpanded: true, isByteString: false
+    });
+    expect(rows.find(row => row.id === 'balance')?.isExpanded).toBe(false);
+  });
+});
+
 describe('truncateMiddle', () => {
   const measure = (text: string): number => text.length * 10;
   const hash = '7ae3b0c442a1f09e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f52b855';
