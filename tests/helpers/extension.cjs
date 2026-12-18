@@ -16,6 +16,9 @@ const vscode = {
     dispose() { this.listeners.clear(); }
   },
   ThemeColor: class {},
+  MarkdownString: class { constructor(value) { this.value = value; } },
+  Position: class { constructor(line, character) { Object.assign(this, { line, character }); } },
+  Range: class { constructor(start, end) { Object.assign(this, { start, end }); } },
   Uri: { parse: value => ({ toString: () => value }) },
   commands: {
     registerCommand: () => ({ dispose() {} }),

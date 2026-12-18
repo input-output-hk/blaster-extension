@@ -25,6 +25,7 @@ const toTest = (document: TestDocumentData): Test => ({
 		},
 	},
 	time: document.time,
+	...(document.definition && { definition: { ...document.definition } }),
 	...(document.cardanoResult && { cardanoResult: { ...document.cardanoResult } }),
 	...(document.haskell && { haskell: { ...document.haskell } }),
 });
@@ -241,7 +242,7 @@ export const fetchTestTree = async (database: Database, openState: Record<string
 	return testTree;
 };
 
-const getTreeTests = (nodes: GenericMap<TestTreeGroupNode>): Array<Test> => {
+export const getTreeTests = (nodes: GenericMap<TestTreeGroupNode>): Array<Test> => {
 	const tests: Array<Test> = [];
 	for (const node of Object.values(nodes)) {
 		if (node.type === 'folder') {
@@ -287,6 +288,7 @@ export const storeTestTree = async (database: Database, testTree: TestTree, open
 			name: test.name,
 			group: test.group,
 			location: test.location,
+			definition: test.definition,
 			status: test.status,
 			isWaiting: test.isWaiting,
 			isRunning: test.isRunning,

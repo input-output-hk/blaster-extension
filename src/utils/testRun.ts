@@ -15,6 +15,12 @@ export const matchesTestRun = (
   );
 };
 
+/**
+ * Returns the label of the action that opens a property's result.
+ */
+export const getResultLabel = (status: RunStatus): 'View Results' | 'View Details' =>
+  status === 'invalid' ? 'View Results' : 'View Details';
+
 // A group with a run error still shows as valid when its other tests are valid
 export const getGroupStatus = (tests: Array<Pick<Test, 'status'>>): RunStatus => {
   const has = (status: RunStatus) => tests.some(test => test.status === status);

@@ -51,3 +51,11 @@ describe('generated files entries', () => {
     expect(getContextMenuEntries(folder).some(entry => entry.action === 'files')).toBe(false);
   });
 });
+
+describe('result entry', () => {
+  test('falsified properties offer View Results and every other status offers View Details', () => {
+    const labels = (['invalid', 'valid', 'undetermined', 'error', 'empty'] as Array<RunStatus>).map(status =>
+      getContextMenuEntries({ type: 'test', test: { ...makeTest('Mint.lean:1:1'), status } }).find(entry => entry.action === 'results')?.label);
+    expect(labels).toEqual(['View Results', 'View Details', 'View Details', 'View Details', 'View Details']);
+  });
+});

@@ -72,6 +72,15 @@ shows its latest state; **Blaster: Clear All Results** clears completed runs.
 Expansion state is retained during discovery in the current extension session,
 including folders containing only discovery errors.
 
+After a proof runs, its status icon also shows in the editor gutter, next to where
+the property is defined, and stays in sync with the tree. Right-click the icon, or the
+line number, for **Run Proof** and **View Results** (falsified) or **View Details**
+(any other result). VS Code has no click or hover events for gutter icons, so hover
+the first word of the definition for a link that runs the proof. Proofs in the same
+definition share one icon, which shows the worst result. Running a Lean proof from the
+editor saves the file first. If you move or replace its `blaster` call, refresh the tree
+before running it again.
+
 Discovery, validation runs, and clearing results share a single action queue.
 While work is pending, **Blaster: Cancel** replaces the toolbar's run and
 refresh buttons. It kills the active CLI process and its children, discards queued

@@ -132,6 +132,18 @@
       {
         "command": "blaster-extension.sortTestsByStatusSelected",
         "title": "✓ Blaster: Sort by Status"
+      },
+      {
+        "command": "blaster-extension.runProof",
+        "title": "Run Proof"
+      },
+      {
+        "command": "blaster-extension.viewProofResults",
+        "title": "View Results"
+      },
+      {
+        "command": "blaster-extension.viewProofDetails",
+        "title": "View Details"
       }
     ],
     "menus": {
@@ -143,6 +155,35 @@
         {
           "command": "blaster-extension.sortTestsByStatusSelected",
           "when": "false"
+        },
+        {
+          "command": "blaster-extension.runProof",
+          "when": "false"
+        },
+        {
+          "command": "blaster-extension.viewProofResults",
+          "when": "false"
+        },
+        {
+          "command": "blaster-extension.viewProofDetails",
+          "when": "false"
+        }
+      ],
+      "editor/lineNumber/context": [
+        {
+          "command": "blaster-extension.runProof",
+          "when": "(resourceExtname == .lean || resourceExtname == .hs) && editorLineNumber in blaster.runLines",
+          "group": "navigation@1"
+        },
+        {
+          "command": "blaster-extension.viewProofResults",
+          "when": "(resourceExtname == .lean || resourceExtname == .hs) && editorLineNumber in blaster.resultLines",
+          "group": "navigation@2"
+        },
+        {
+          "command": "blaster-extension.viewProofDetails",
+          "when": "(resourceExtname == .lean || resourceExtname == .hs) && editorLineNumber in blaster.detailLines",
+          "group": "navigation@2"
         }
       ],
       "view/title": [
