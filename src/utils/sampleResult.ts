@@ -1,3 +1,5 @@
+import sampleCounterexample from './sampleCounterexample.json';
+
 const hashPrefix = 'd03abcb194238e97b78fde2ad23965150fdf72b156731759b60f7d493836adb';
 const scriptAddress = 'addr1wy8ccvgzslpjf9yhrprvmqulpmjpkpxf8c0hvtjwvw8n6pqdcrnp0';
 const walletAddress = 'addr1qygsresrr4z5zggkwee8kz808ea3mzn7prhgfmralnqxvjvz57923as3zdhkgevjhq24qefkj074en0efej63ejhn2asau4xh2';
@@ -26,15 +28,7 @@ const firstOutput = utxo(firstHash, 0, walletAddress, true);
 const secondOutput = utxo(firstHash, 1, walletAddress, true);
 
 const sampleResult: TestResult = {
-  steps: Array.from('abcdefgh', (suffix, index): CounterexampleStep => {
-    const number = String(index + 1);
-    const discarded = index >= 4;
-    return {
-      txHash: hashPrefix + suffix,
-      data: discarded ? {} : { datum: `datum${number}`, redeemer: `redeemer${number}`, variable1: number.repeat(4) },
-      discarded
-    };
-  }),
+  steps: sampleCounterexample.payload.result.counterexampleTrace.transactions as Array<CounterexampleStep>,
   graph: [
     transaction(firstHash, 1, [
       utxo('31596ecbdcf102c8e5c17e75c65cf9780996285879d18903f035964f3a7499a8', 0, scriptAddress, true, 12507620, [], originalDatum),
