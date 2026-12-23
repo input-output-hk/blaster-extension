@@ -6,6 +6,7 @@ import TestTreeView from './modules/testTreeView';
 import TestResultView from './modules/testResultView';
 import BundleDocuments from './modules/bundleDocuments';
 import HaskellWatcher from './modules/haskellWatcher';
+import GutterIcons from './modules/gutterIcons';
 
 export type BlasterContext = {
   extension: vscode.ExtensionContext;
@@ -58,6 +59,7 @@ export async function activate(context: vscode.ExtensionContext) {
     testResultView.activate(blasterContext);
     bundleDocuments.activate(blasterContext);
     new HaskellWatcher().activate(blasterContext);
+    new GutterIcons().activate(blasterContext);
   } catch (error) {
     outputChannel.appendLine(`> ERROR initializing Blaster: ${String(error)}`);
     vscode.window.showErrorMessage(`Unable to initialize Blaster: ${String(error)}`);

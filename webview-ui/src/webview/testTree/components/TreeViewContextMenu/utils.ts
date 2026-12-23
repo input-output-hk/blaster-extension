@@ -1,5 +1,5 @@
 import { getGroupInfo } from '../../utils/treeUtils';
-import { getTestRunLocation } from '../../../../../../src/utils/testRun';
+import { getResultLabel, getTestRunLocation } from '../../../../../../src/utils/testRun';
 
 export type TreeViewContextMenuEntry =
   | { action: 'run'; label: string; disabled: boolean; testRuns: Array<TestRun> }
@@ -48,7 +48,7 @@ export const getContextMenuEntries = (item: TestTreeItem): Array<TreeViewContext
       disabled: test.isRunning || test.isWaiting,
       testRuns: [{ workspaceId: test.workspaceId, tests: [{ uri, ids: [id] }] }],
     },
-    { action: 'results', label: 'View Results', disabled: test.status === 'empty', test },
+    { action: 'results', label: getResultLabel(test.status), disabled: test.status === 'empty', test },
     ...getCheckingContextEntries(test),
   ];
 };

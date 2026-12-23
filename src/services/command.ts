@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline';
 import { detectLanguages } from './generators/project';
 import sampleResult from '../utils/sampleResult';
 import { getTestRunLocation } from '../utils/testRun';
+import { advancePosition } from '../utils/position';
 import { BlasterContext } from '../extension';
 
 type CommandLocation = { file: string; line: number; column: number };
@@ -23,7 +24,7 @@ type CommandResult = {
 };
 
 type CommandEvent =
-  | { event: 'discovery'; item: { kind: 'command' | 'tactic'; name: string | null; invocationRange: CommandRange; bodyRange: CommandRange } }
+  | { event: 'discovery'; item: { kind: 'command' | 'tactic'; name: string | null; invocationRange: CommandRange; bodyRange: CommandRange; body?: string } }
   | { event: 'result'; result: CommandResult }
   | { event: 'diagnostic'; diagnostic: { severity: string; message: string; location: CommandLocation | null } }
   | { event: 'complete'; exitCode: number; interrupted?: boolean };
@@ -51,7 +52,8 @@ const parseEvent = (line: string): CommandEvent | undefined => {
         return { event: 'discovery', item: {
           kind: item.kind, name: item.name,
           invocationRange: { start: item.invocationRange.start, stop: item.invocationRange.stop },
-          bodyRange: { start: item.bodyRange.start, stop: item.bodyRange.stop }
+          bodyRange: { start: item.bodyRange.start, stop: item.bodyRange.stop },
+          body: typeof item.body === 'string' ? item.body : undefined
         } };
       }
       break;
@@ -101,6 +103,24 @@ const toRunStatus = ({ status, expectedStatus }: CommandResult): RunStatus =>
     : status === 'error' || status === 'skipped' ? 'error' : 'invalid';
 
 const toPosition = ({ line, column }: CommandLocation): TestRangePosition => ({ line: line - 1, character: column - 1 });
+
+/**
+ * Returns where a property's declaration begins, after its doc comment.
+ */
+const getDefinition = (start: TestRangePosition, body = ''): TestRangePosition => {
+  if (!body.startsWith('/--')) return start;
+  const delimiters = /\/-|-\//g;
+  let depth = 0;
+  for (const match of body.matchAll(delimiters)) {
+    depth += match[0] === '/-' ? 1 : -1;
+    if (depth === 0) {
+      const end = match.index + 2;
+      const declaration = body.slice(end).trimStart();
+      return advancePosition(start, body.slice(0, body.length - declaration.length));
+    }
+  }
+  return start;
+};
 
 /**
  * Tells whether a workspace folder needs Lean discovery (and therefore lean-blaster).
@@ -179,7 +199,7 @@ export default class Command {
         }
         if (event.event !== 'discovery') return;
 
-        const { kind, name, invocationRange: { start, stop }, bodyRange } = event.item;
+        const { kind, name, invocationRange: { start, stop }, bodyRange, body } = event.item;
         const file = resolvePath(workspace.path, start.file);
         const relativePath = relative(workspace.path, file);
         tests.push({
@@ -187,6 +207,7 @@ export default class Command {
           name: name?.split('.').pop() ?? `${kind === 'command' ? '#blaster' : 'example'} (line ${start.line})`,
           group: relativePath.split(sep),
           location: { path: file, range: { start: toPosition(start), end: toPosition(stop) } },
+          definition: getDefinition(toPosition(bodyRange.start), body),
           bodyRange: { start: toPosition(bodyRange.start), end: toPosition(bodyRange.stop) },
           status: 'empty',
           isWaiting: false,

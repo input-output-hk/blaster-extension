@@ -12,6 +12,7 @@ import {
   stringSchema,
   runStatusSchema,
   rangeSchema,
+  positionSchema,
   testIdSchema,
   workspaceIdSchema,
   workspaceTestIdSchema
@@ -46,6 +47,7 @@ const testSchemaLiteral = {
       },
       required: ['path', 'range'],
     },
+    definition: positionSchema,
     time: numberSchema,
     cardanoResult: {
       type: 'object',

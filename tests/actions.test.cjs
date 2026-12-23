@@ -558,3 +558,39 @@ test('closing the view hides the tree buttons until a reopened view shows the tr
   await third.shown();
   assert.deepEqual(buttons(), IDLE_TREE);
 });
+
+test('discovery keeps where each definition begins, after its doc comment', async t => {
+  const { store } = await setup(t);
+  store.command.discover.mock.restore();
+  const location = (line, column = 1) => ({ file: 'A.lean', line, column });
+  const item = (name, line, start, body) => ({ event: 'discovery', item: {
+    kind: 'tactic', name, body,
+    invocationRange: { start: location(line, 3), stop: location(line, 10) },
+    bodyRange: { start: location(start), stop: location(line, 10) },
+  } });
+  const events = [
+    item('documented', 8, 3, '/-- A doc comment\non two lines. -/\n@[simp]\ntheorem documented : True := by\n  intros\n  blaster'),
+    item('inline', 12, 11, '/-- Short. -/ theorem inline : True := by\n  blaster'),
+    item('plain', 16, 15, 'theorem plain : True := by\n  blaster'),
+    item('legacy', 20, 19),
+    item('nested', 26, 21, '/-- Outer\n/- Inner /- deeper -/ comment -/\nstill outer\n-/\ntheorem nested : True := by\n  blaster'),
+    { event: 'complete', exitCode: 0 },
+  ];
+  const spawn = childProcess.spawn;
+  t.mock.method(childProcess, 'spawn', (command, args, options) => spawn(process.execPath, ['-e',
+    `for (const event of ${JSON.stringify(events)}) console.log(JSON.stringify({ schemaVersion: 1, ...event }));`
+  ], options));
+
+  const discoveries = [];
+  store.onDiscovery(tree => discoveries.push(tree));
+  await store.fetchTestTree();
+  const [workspace] = Object.values((await store.getTestTree()).workspaces);
+  assert.deepEqual(Object.fromEntries(Object.values(workspace.nodes['A.lean'].tests).map(({ name, definition }) => [name, definition])), {
+    documented: { line: 4, character: 0 },
+    inline: { line: 10, character: 14 },
+    plain: { line: 14, character: 0 },
+    legacy: { line: 18, character: 0 },
+    nested: { line: 24, character: 0 },
+  });
+  assert.equal(discoveries.length, 1);
+});
